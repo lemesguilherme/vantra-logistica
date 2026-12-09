@@ -9,14 +9,30 @@ type Opts = { lenis?: Lenis; st?: ScrollTrigger; rec: boolean }
 export function setupUI({ lenis, st, rec }: Opts) {
   const fine = window.matchMedia('(pointer: fine)').matches
 
-  // Depois do filme (cotação/rodapé): header com fundo e cor clara
+  // Depois do filme (cotação/rodapé): header com fundo e cor clara (.past-film). Enquanto a
+  // cotação ocupa a tela (formulário ou card de sucesso), o "Pedir cotação" do header some
+  // (.at-quote): ele levaria para onde a pessoa já está. Ele volta quando a cotação já não ocupa
+  // a metade de cima da tela (o rodapé é mais baixo que a tela: o fim da cotação nunca chegaria
+  // ao header).
+  const root = document.documentElement
+  const quoteEl = document.querySelector<HTMLElement>('.quote')!
   ScrollTrigger.create({
-    trigger: '.quote',
+    trigger: quoteEl,
     start: 'top 70px',
-    // só entrar/voltar: no fim da página o gatilho "sairia" e o header perderia o fundo
-    onEnter: () => document.documentElement.classList.add('past-film'),
-    onLeaveBack: () => document.documentElement.classList.remove('past-film'),
+    end: 'bottom center',
+    onEnter: () => root.classList.add('past-film', 'at-quote'),
+    onEnterBack: () => root.classList.add('at-quote'),
+    // passou da cotação para o rodapé: o CTA volta, mas o header segue com fundo
+    onLeave: () => root.classList.remove('at-quote'),
+    onLeaveBack: () => root.classList.remove('past-film', 'at-quote'),
   })
+  // formulário ↔ card de sucesso muda a altura da cotação: recalcula as posições dos gatilhos
+  let quoteH = quoteEl.offsetHeight
+  new ResizeObserver(() => {
+    if (quoteEl.offsetHeight === quoteH) return
+    quoteH = quoteEl.offsetHeight
+    ScrollTrigger.refresh()
+  }).observe(quoteEl)
 
   // Scroll suave até y. A duração cresce com a distância (atravessar o filme inteiro não pode ser
   // um borrão de 1s nem levar 5s), com aceleração e frenagem suaves.

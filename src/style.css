@@ -1340,6 +1340,16 @@ fieldset.field {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
+/* Na cotação, o "Pedir cotação" do header some com um fade (e sai do Tab: visibility no fim) */
+.hud__end .btn {
+  transition: opacity 0.4s var(--ease-out), visibility 0s linear 0s, transform 0.18s var(--ease-out);
+}
+.at-quote .hud__end .btn {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.4s var(--ease-out), visibility 0s linear 0.4s;
+}
 .past-film .scrollcue,
 .past-film .chapters {
   opacity: 0 !important; /* vence o inline da intro (GSAP) */
