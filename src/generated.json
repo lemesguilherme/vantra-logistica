@@ -1,0 +1,27 @@
+{
+  "frames": {
+    "count": 513,
+    "studioEnd": 190,
+    "pushEnd": 230,
+    "oceanStart": 231,
+    "cloudsStart": 377,
+    "end": 513
+  },
+  "truck": {
+    "x": 697.33,
+    "y": 492.0,
+    "w": 504.67,
+    "h": 148.67,
+    "corr": 0.9741
+  },
+  "topdown": {
+    "w": 153,
+    "cab": {
+      "h": 193
+    },
+    "trailer": {
+      "h": 478
+    },
+    "containerW": 124.0
+  }
+}
