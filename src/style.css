@@ -539,7 +539,9 @@ a {
 
 /* ───────── Cena 1: hero ───────── */
 .s1 {
-  padding: calc(var(--pad) * 0.7 + 44px + 9vh) var(--pad) var(--pad);
+  /* --hero-dy: âncora do título na ponta da lança (desktop; calculada em scenes/hero.ts). No
+     padding, não em translate: o GSAP incorpora `translate` nas transformações que anima */
+  padding: calc(var(--pad) * 0.7 + 44px + 9vh + var(--hero-dy, 0px)) var(--pad) var(--pad);
 }
 .s1__eyebrow {
   margin-bottom: clamp(18px, 2.4vh, 32px);
@@ -550,6 +552,24 @@ a {
 
 .s1__sub {
   margin-top: clamp(18px, 3vh, 36px);
+}
+
+/* Guindaste recortado por cima do título (posição e visibilidade em scenes/hero.ts) */
+.s1__crane {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  visibility: hidden;
+  pointer-events: none;
+}
+.s1__crane img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.reduced .s1__crane--static {
+  visibility: visible;
 }
 
 /* ───────── Cena 2: pátio → estrada ───────── */
@@ -1635,6 +1655,14 @@ fieldset.field {
   background-image: url(/frames/0001.webp); /* quadro com o fundo já achatado */
   background-size: min(62vw, 1200px) auto;
   background-position: right 3vw bottom 4vh;
+}
+/* o recorte do guindaste com a mesma geometria do background acima */
+.reduced .s1__crane--static {
+  --W: min(62vw, 1200px);
+  position: absolute;
+  left: calc(100% - 3vw - var(--W) + var(--fx) * var(--W));
+  top: calc(100% - 4vh - var(--W) * 0.5625 + var(--fy) * var(--W) * 0.5625);
+  width: calc(var(--fw) * var(--W));
 }
 .reduced .s2 {
   background-image: url(/frames/0190.webp);

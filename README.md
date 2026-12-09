@@ -13,6 +13,7 @@ Site institucional cinematográfico para uma transportadora fictícia: a página
 ## Destaques técnicos
 
 - **Sequência de quadros num `<canvas>` ligada ao scroll** (a técnica dos sites de produto da Apple). São 509 quadros a 24 fps, extraídos das três cenas-fonte em 1080p: no desktop, WebP de 1920 px (qualidade 82); no celular, 1280 px, e nas cenas em cover (oceano e nuvens) com o aparelho em pé, só a faixa central de 720 × 1080 da fonte em resolução cheia (`public/frames-mp`), desenhada na mesma área do quadro de onde foi recortada. Desenho do quadro mais próximo já carregado, com suavização de imagem em qualidade alta, mistura com o quadro vizinho no scroll lento e DPR limitado a 2 (celular incluso). O quadro é desenhado dentro de uma "câmera" animável (zoom, ponto focal, bordas esfumadas), o que permite aproximar e recuar sem trocar de vídeo.
+- **Profundidade no hero (desktop).** A parte de cima do guindaste, recortada do próprio quadro 1 (`scripts/cutout_hero.py`, matting com fundo conhecido, sem halo), é desenhada num segundo canvas por cima do título, com a mesma `drawImage` do filme e só dentro das linhas do título: idêntico ao canvas pixel a pixel. Existe só enquanto o filme mostra exatamente o quadro 1. O bloco de texto do hero é ancorado na ponta da lança, que entra sempre um pouco na base de "BRASIL." em qualquer tamanho de tela.
 - **Carregamento em duas fases.** O preloader libera com os 20 primeiros quadros (o hero) + um atlas de prévias: uma imagem só, com 1 a cada 8 quadros do filme inteiro em 400 px. São ~21 requisições e ~1 MB, porque numa conexão real o que pesa é a latência de cada requisição, não os bytes. O resto chega em segundo plano, no sentido do scroll e com antecedência proporcional à velocidade (1 a cada 4 quadros primeiro, depois o resto), e substitui a prévia daquele trecho; o desenho prefere um quadro completo a até 6 de distância à prévia. Quem rola rápido logo de cara vê a prévia suave por um instante, nunca um quadro vazio. As fontes são servidas pelo próprio site e as imagens das cenas 3 e 4 só carregam depois que a cortina abre.
 - **Timeline mestre** com GSAP ScrollTrigger e Lenis (no ticker do GSAP). Cada cena é um módulo (`src/scenes/*.ts`) que registra suas animações num intervalo da timeline, em vh de scroll (`src/timeline.ts`).
 - **Pipeline de assets em Python e ffmpeg** (`npm run assets`):
@@ -158,7 +159,7 @@ src/
   touch.ts         deslize e pouso nos pontos de repouso no toque
   style.css
 scripts/
-  build_frames.py, build_frames_portrait.py, cutout_*.py, build_previews.py   pipeline de assets
+  build_frames.py, build_frames_portrait.py, cutout_*.py, build_previews.py   pipeline de assets (cutout_hero.py: guindaste na frente do título)
   record.mjs, shots.mjs, check_*.mjs, perf.mjs, preload_time.mjs   gravação e verificações
 public/
   frames/, frames-m/, frames-mp/, frames-p/   quadros (desktop, celular, celular em pé, atlas de prévias)

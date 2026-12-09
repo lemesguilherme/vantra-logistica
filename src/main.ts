@@ -7,7 +7,7 @@ import MotionPathPlugin from 'gsap/MotionPathPlugin'
 import Lenis from 'lenis'
 import { Film } from './film'
 import { SCENES, TOTAL } from './timeline'
-import { hero, setLines } from './scenes/hero'
+import { hero, heroCrane, heroCraneStatic, anchorHeroTitle, heroTip, heroRest, setLines } from './scenes/hero'
 import { yard } from './scenes/yard'
 import { services } from './scenes/services'
 import { road, roadStatic } from './scenes/road'
@@ -63,6 +63,12 @@ if (params.has('perf')) {
 async function bootReduced() {
   await document.fonts.ready
   document.querySelectorAll<HTMLElement>('[data-d]').forEach((el) => setLines(el, mobile))
+  if (!mobile) {
+    const crane = heroCraneStatic()
+    const place = () => (anchorHeroTitle(crane.tip), crane.clip())
+    place()
+    window.addEventListener('resize', place)
+  }
   roadStatic(mobile)
   setupUI({ rec: false })
   setupQuote()
@@ -97,6 +103,11 @@ async function boot() {
   const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } })
   const ctx: Ctx = { tl, film, mobile, rec: REC }
   const intro = hero(ctx)
+  const tip = mobile ? null : heroTip(film, { ...film.cam, ...heroRest(false) })
+  if (tip) {
+    anchorHeroTitle(tip)
+    heroCrane(film)
+  }
   yard(ctx)
   services(ctx)
   road(ctx)
@@ -156,6 +167,7 @@ async function boot() {
 
   window.addEventListener('resize', () => {
     film.resize()
+    if (tip) anchorHeroTitle(tip)
     ScrollTrigger.refresh()
   })
 

@@ -67,6 +67,10 @@ export class Film {
   w = 0
   h = 0
   dirty = true
+  // O que o último render pôs no canvas: o quadro, de qual pasta veio e se é ele exatamente
+  // (posição inteira e sem mistura com o vizinho). O recorte do guindaste no hero só aparece com o
+  // quadro 1 exato (ver scenes/hero.ts).
+  drawn = { frame: -1, exact: false, file: '' }
   step: number
   portrait: boolean // celular em pé: oceano e nuvens vêm de frames-mp/
   vel = 0 // velocidade do filme, em quadros/s (suavizada): orienta o pré-carregamento
@@ -280,6 +284,7 @@ export class Film {
     const a = lo > 0 ? lo : hi
     if (a < 0) {
       this.blankFrames++
+      this.drawn = { frame: -1, exact: false, file: '' }
       return
     }
     const b = lo > 0 && hi > 0 && hi !== lo ? hi : -1
@@ -301,11 +306,13 @@ export class Film {
     const speed = Math.abs(this.frame - this.prevFrame)
     this.prevFrame = this.frame
     // (só entre vizinhos de verdade: com buracos na carga, misturar quadros distantes daria fantasma)
-    if (b > 0 && t > 0.04 && hi - lo <= 2 * this.step && (this.hq || speed < 0.35)) {
+    const blend = b > 0 && t > 0.04 && hi - lo <= 2 * this.step && (this.hq || speed < 0.35)
+    if (blend) {
       ctx.globalAlpha = t
       this.draw(b, r)
       ctx.globalAlpha = 1
     }
+    this.drawn = { frame: a, exact: !blend && Math.abs(this.frame - a) <= 0.001, file: this.files[a] }
 
     if (c.feather > 0) {
       // Bordas esfumadas: como o fundo é liso, basta pintar 4 degradês da cor do fundo (opaca →
