@@ -35,8 +35,9 @@ const hexA = (hex: string, a: number) => {
 
 const pad = (i: number) => String(i).padStart(4, '0')
 const src = (i: number, mobile: boolean) => `/${mobile ? 'frames-m' : 'frames'}/${pad(i)}.webp`
-const previewSrc = (i: number) => `/frames-p/${pad(i)}.webp`
-const PREVIEW_STRIDE: number = gen.previews.stride
+const P = gen.previews // atlas de prévias: 1 a cada `stride` quadros, numa grade `cols` × n
+const PREVIEW_STRIDE: number = P.stride
+type Rect = { x: number; y: number; w: number; h: number }
 
 const Tier = { None: 0, Preview: 1, Mid: 2, Full: 3 } as const
 type Tier = (typeof Tier)[keyof typeof Tier]
@@ -45,6 +46,7 @@ export class Film {
   canvas: HTMLCanvasElement
   ctx: CanvasRenderingContext2D
   imgs: (HTMLImageElement | undefined)[] = []
+  rects: (Rect | undefined)[] = [] // recorte dentro do atlas (só nas prévias)
   tier: Tier[] = [] // melhor versão já decodificada de cada quadro
   blankFrames = 0 // quadros desenhados sem nenhuma imagem disponível (medido por scripts/preload_time.mjs)
   frame = 1
@@ -81,9 +83,10 @@ export class Film {
 
   /**
    * Carga em duas fases.
-   * 1) "pronto": os `firstFull` primeiros quadros (o hero) + uma prévia leve (frames-p/, 480 px) a
-   *    cada 8 quadros do filme inteiro. É pouco peso, e o canvas já tem algo para desenhar em
-   *    qualquer posição do scroll. No desktop o hero entra na versão de 1280 px (frames-m/): ele é
+   * 1) "pronto": os `firstFull` primeiros quadros (o hero) + o atlas de prévias (uma imagem só com
+   *    1 a cada 8 quadros do filme inteiro, 400 px). São ~21 requisições: numa conexão real o que
+   *    pesa é a latência de cada uma, não os bytes. O canvas já tem algo para desenhar em qualquer
+   *    posição do scroll. No desktop o hero entra na versão de 1280 px (frames-m/): ele é
    *    desenhado afastado e não precisa do 1080p, que chega depois, com prioridade menor.
    * 2) em segundo plano: os quadros completos restantes, sempre o mais próximo da posição atual
    *    primeiro (com preferência para a frente, que é para onde o scroll costuma ir). Cada quadro
@@ -94,10 +97,10 @@ export class Film {
     const mobile = this.step === 2
     const fullSet: number[] = []
     for (let i = 1; i <= FRAME_COUNT; i += this.step) fullSet.push(i)
-    const readyQueue: { i: number; tier: Tier }[] = []
+    type Task = { i: number; tier: Tier } | { atlas: true }
+    const readyQueue: Task[] = [{ atlas: true }]
     const heroTier = mobile ? Tier.Full : Tier.Mid
     for (const i of fullSet) if (i <= opts.firstFull) readyQueue.push({ i, tier: heroTier })
-    for (let i = 1; i <= FRAME_COUNT; i += PREVIEW_STRIDE) if (i > opts.firstFull) readyQueue.push({ i, tier: Tier.Preview })
     const pendingFull = new Set(mobile ? fullSet.filter((i) => i > opts.firstFull) : fullSet)
 
     const need = readyQueue.length
@@ -123,38 +126,54 @@ export class Film {
       return best
     }
 
+    const set = (i: number, img: HTMLImageElement, tier: Tier, rect?: Rect) => {
+      // nunca troca uma versão melhor por uma pior que chegou depois
+      if ((this.tier[i] ?? Tier.None) >= tier) return
+      this.imgs[i] = img
+      this.rects[i] = rect
+      this.tier[i] = tier
+      if (Math.abs(i - this.frame) < PREVIEW_STRIDE * 2) this.dirty = true
+    }
+
     const next = () => {
-      let task: { i: number; tier: Tier } | undefined = readyQueue.shift()
+      let task: Task | undefined = readyQueue.shift()
       const isReadyTask = !!task
       if (!task) {
         const i = pickNearest()
         if (i < 0) return
         task = { i, tier: Tier.Full }
       }
-      const { i, tier } = task
+      const t = task
       const img = new Image()
       img.decoding = 'async'
-      img.src = tier === Tier.Full ? src(i, mobile) : tier === Tier.Mid ? src(i, true) : previewSrc(i)
+      img.src = 'atlas' in t ? P.file : t.tier === Tier.Full ? src(t.i, mobile) : src(t.i, true)
       const finish = () => {
-        // nunca troca um quadro completo por uma prévia que chegou depois
-        if ((this.tier[i] ?? Tier.None) < tier && img.naturalWidth > 0) {
-          this.imgs[i] = img
-          this.tier[i] = tier
-          if (Math.abs(i - this.frame) < PREVIEW_STRIDE * 2) this.dirty = true
+        if (img.naturalWidth > 0) {
+          if ('atlas' in t) {
+            for (let i = 1, k = 0; i <= FRAME_COUNT; i += PREVIEW_STRIDE, k++) {
+              set(i, img, Tier.Preview, { x: (k % P.cols) * P.w, y: Math.floor(k / P.cols) * P.h, w: P.w, h: P.h })
+            }
+          } else set(t.i, img, t.tier)
         }
         if (isReadyTask) {
           readyDone++
           onProgress(readyDone / need)
           if (readyDone === need) resolveReady()
         }
-        if (tier === Tier.Full && --fullLeft === 0) resolveAll()
-        if (tier === Tier.Mid && mobile) fullLeft-- // (no celular a versão de 1280 px já é a completa)
+        if (!('atlas' in t) && t.tier === Tier.Full && --fullLeft === 0) resolveAll()
         next()
       }
       img.decode().then(finish, finish)
     }
-    for (let k = 0; k < 6; k++) next() // 6 em paralelo
+    for (let k = 0; k < 10; k++) next() // 10 em paralelo (HTTP/2)
     return { ready, all }
+  }
+
+  private draw(i: number, r: { x: number; y: number; w: number; h: number }) {
+    const img = this.imgs[i]!
+    const c = this.rects[i]
+    if (c) this.ctx.drawImage(img, c.x, c.y, c.w, c.h, r.x, r.y, r.w, r.h)
+    else this.ctx.drawImage(img, r.x, r.y, r.w, r.h)
   }
 
   /** Quadro carregado mais próximo (qualquer qualidade) numa direção; -1 se não houver. */
@@ -190,24 +209,24 @@ export class Film {
 
     const lo = this.nearest(this.frame, -1)
     const hi = this.nearest(this.frame, 1)
-    const a = lo > 0 ? this.imgs[lo] : hi > 0 ? this.imgs[hi] : undefined
-    if (!a) {
+    const a = lo > 0 ? lo : hi
+    if (a < 0) {
       this.blankFrames++
       return
     }
-    const b = lo > 0 && hi > 0 && hi !== lo ? this.imgs[hi] : undefined
-    const t = b ? (this.frame - lo) / (hi - lo) : 0
+    const b = lo > 0 && hi > 0 && hi !== lo ? hi : -1
+    const t = b > 0 ? (this.frame - lo) / (hi - lo) : 0
 
     ctx.imageSmoothingQuality = this.hq ? 'high' : 'medium'
     ctx.globalAlpha = 1
-    ctx.drawImage(a, r.x, r.y, r.w, r.h)
+    this.draw(a, r)
     // Mistura com o quadro vizinho só com scroll lento: com scroll rápido o movimento já esconde o
     // salto entre quadros, e a segunda drawImage da tela inteira custaria o dobro.
     const speed = Math.abs(this.frame - this.prevFrame)
     this.prevFrame = this.frame
-    if (b && t > 0.04 && (this.hq || speed < 0.35)) {
+    if (b > 0 && t > 0.04 && (this.hq || speed < 0.35)) {
       ctx.globalAlpha = t
-      ctx.drawImage(b, r.x, r.y, r.w, r.h)
+      this.draw(b, r)
       ctx.globalAlpha = 1
     }
 

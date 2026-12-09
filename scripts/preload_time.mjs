@@ -1,13 +1,14 @@
 // Tempo do preloader na primeira visita com rede emulada (padrão: 10 Mbps, 40 ms, cache vazio).
 // Depois rola rápido pelo filme e conta "buracos": quadros em que o canvas não tinha nenhuma imagem
 // para desenhar. Usa o build de produção.
-// Uso: npm run build && node scripts/preload_time.mjs [--mobile] [--mbps=10] [--runs=3]
+// Uso: npm run build && node scripts/preload_time.mjs [--mobile] [--mbps=10] [--latency=40] [--runs=3] [--net]
 import { preview } from 'vite'
 import { chromium } from 'playwright'
 
 const mobile = process.argv.includes('--mobile')
 const mbps = Number((process.argv.find((a) => a.startsWith('--mbps=')) ?? '--mbps=10').slice(7))
 const runs = Number((process.argv.find((a) => a.startsWith('--runs=')) ?? '--runs=3').slice(7))
+const latency = Number((process.argv.find((a) => a.startsWith('--latency=')) ?? '--latency=40').slice(10))
 const server = await preview({ preview: { port: 4323, strictPort: true }, logLevel: 'warn' })
 const browser = await chromium.launch()
 
@@ -27,7 +28,7 @@ for (let r = 0; r < runs; r++) {
   // contexto novo = cache vazio (setCacheDisabled também desligaria o reaproveitamento do <link rel=preload>)
   await cdp.send('Network.emulateNetworkConditions', {
     offline: false,
-    latency: 40,
+    latency,
     downloadThroughput: (mbps * 1e6) / 8,
     uploadThroughput: (5 * 1e6) / 8,
   })
@@ -78,7 +79,7 @@ for (let r = 0; r < runs; r++) {
   await ctx.close()
 }
 const med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)]
-console.log(`${mobile ? 'celular' : 'desktop'} · ${mbps} Mbps, 40 ms, cache vazio · ${runs} execuções`)
+console.log(`${mobile ? 'celular' : 'desktop'} · ${mbps} Mbps, ${latency} ms, cache vazio · ${runs} execuções`)
 console.log(`  cortina começa a abrir: ${opens.map((t) => (isNaN(t) ? 'n/d' : t.toFixed(1) + 's')).join(', ')} (mediana ${isNaN(med(opens)) ? 'n/d' : med(opens).toFixed(1) + 's'})`)
 console.log(`  preloader removido:     ${times.map((t) => t.toFixed(1) + 's').join(', ')} (mediana ${med(times).toFixed(1)}s)`)
 console.log(`  rolagem rápida logo depois: ${checked} posições, quadros desenhados sem imagem: ${holes < 0 ? 'n/d' : holes}`)

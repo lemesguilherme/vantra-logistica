@@ -26,6 +26,9 @@
   },
   "previews": {
     "stride": 8,
-    "width": 480
+    "w": 400,
+    "h": 225,
+    "cols": 8,
+    "file": "/frames-p/atlas.webp"
   }
 }
