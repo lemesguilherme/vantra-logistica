@@ -3,7 +3,7 @@
 // e o quadro fracionário mistura os dois vizinhos já carregados para o scrub ficar liso.
 import gen from './generated.json'
 
-export const FRAME_W = 1280
+export const FRAME_W = 1280 // unidades lógicas do quadro (os arquivos têm 1920 no desktop e 1280 no celular)
 export const FRAME_H = 720
 // Mapa da sequência (1-based), produzido por `npm run assets` (scripts/build_frames.py):
 //   1…studioEnd           estúdio: guindaste tira o contêiner e carrega o caminhão
@@ -51,7 +51,7 @@ export class Film {
   blankFrames = 0 // quadros desenhados sem nenhuma imagem disponível (medido por scripts/preload_time.mjs)
   frame = 1
   prevFrame = 1
-  hq = false // modo gravação: mistura sempre e suavização máxima (o custo não importa)
+  hq = false // modo gravação: mistura sempre com o vizinho (o custo não importa)
   zoomMul = 1 // multiplicador separado, para a intro não brigar com a timeline do scroll
   cam: Camera = { zoom: 1, cover: 1, fx: 0.5, fy: 0.5, sx: 0.5, sy: 0.5, feather: 0, bg: STUDIO_BG }
   dpr = 1
@@ -87,7 +87,7 @@ export class Film {
    *    1 a cada 8 quadros do filme inteiro, 400 px). São ~21 requisições: numa conexão real o que
    *    pesa é a latência de cada uma, não os bytes. O canvas já tem algo para desenhar em qualquer
    *    posição do scroll. No desktop o hero entra na versão de 1280 px (frames-m/): ele é
-   *    desenhado afastado e não precisa do 1080p, que chega depois, com prioridade menor.
+   *    desenhado afastado e não precisa da de 1920, que chega depois, com prioridade menor.
    * 2) em segundo plano: os quadros completos restantes, sempre o mais próximo da posição atual
    *    primeiro (com preferência para a frente, que é para onde o scroll costuma ir). Cada quadro
    *    completo substitui a prévia daquele trecho.
@@ -217,7 +217,7 @@ export class Film {
     const b = lo > 0 && hi > 0 && hi !== lo ? hi : -1
     const t = b > 0 ? (this.frame - lo) / (hi - lo) : 0
 
-    ctx.imageSmoothingQuality = this.hq ? 'high' : 'medium'
+    ctx.imageSmoothingQuality = 'high'
     ctx.globalAlpha = 1
     this.draw(a, r)
     // Mistura com o quadro vizinho só com scroll lento: com scroll rápido o movimento já esconde o

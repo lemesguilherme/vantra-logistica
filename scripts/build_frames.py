@@ -1,4 +1,4 @@
-# Gera public/frames/NNNN.webp (desktop) e public/frames-m/NNNN.webp (celular, 1280 de largura)
+# Gera public/frames/NNNN.webp (desktop, 1920 de largura) e public/frames-m/NNNN.webp (celular, 1280)
 # a 24 fps a partir das 3 cenas, já sem o trecho de transição instável entre estúdio e oceano,
 # e "achata" o fundo do estúdio para #EFEDE8 exato: ajusta uma superfície polinomial
 # à vinheta de cada quadro (só nos pixels de fundo) e divide, para o canvas sumir na página.
@@ -20,10 +20,16 @@ TARGET = np.array([0xEF, 0xED, 0xE8], np.float32)
 OUT = "public/frames"
 OUT_M = "public/frames-m"
 GEN = "src/generated.json"
-# Cena 1 em 1080p (o glob "cena1_*" acharia os dois arquivos, então o caminho é explícito)
-CENA1 = "assets/video/cena1_guindaste_caminhao_1080p.mp4"
+# As três cenas em 1080p, com caminhos explícitos (as versões 720p ficam só de reserva na pasta).
+# As de 1080p têm 190 quadros (as de 720p, 192): os índices batem 1:1, faltam só os 2 últimos.
+VIDEOS = {
+    "cena1": "assets/video/cena1_guindaste_caminhao_1080p.mp4",
+    "cena2": "assets/video/cena2_caminhao_oceano_navio_1080p.mp4",
+    "cena3": "assets/video/cena3_navio_nuvens_1080p.mp4",
+}
 # Trechos da cena 2 (índices do vídeo, 0-based): a aproximação no estúdio e o oceano já limpo.
-# Entre 41 e 99 a sequência original tem uma transição instável estúdio→oceano; ela não entra no site.
+# Entre 41 e 99 a sequência original tem uma transição instável estúdio→oceano; ela não entra no site
+# (conferido no 1080p: a diferença entre quadros vizinhos dispara de ~41 a ~85 e fica < 1 a partir do 100).
 C2_PUSH = (1, 40)
 C2_OCEAN = (100, None)  # até o fim
 C3_CLOUDS_AT = 55  # quadro da cena 3 em que as nuvens tomam a tela
@@ -37,17 +43,13 @@ def count_frames(path: str) -> int:
     return int(r.stdout.strip().split(",")[0])
 
 
-v = {
-    "cena1": CENA1,
-    "cena2": "assets/video/cena2_caminhao_oceano_navio.mp4",
-    "cena3": "assets/video/cena3_navio_nuvens.mp4",
-}
+v = VIDEOS
 n1, n2, n3 = (count_frames(v[k]) for k in ("cena1", "cena2", "cena3"))
 ocean_to = n2 - 1 if C2_OCEAN[1] is None else C2_OCEAN[1]
 print(f"cena1={n1} cena2={n2} cena3={n3} quadros")
 
 tmp = tempfile.mkdtemp()
-# Cena 1 na resolução original (1080p); cenas 2 e 3 (720p) num segundo passe
+# Cena 1 num passe; cenas 2 e 3 (cortadas e emendadas) num segundo passe
 os.makedirs(os.path.join(tmp, "a"))
 os.makedirs(os.path.join(tmp, "b"))
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", v["cena1"], "-fps_mode", "passthrough",
@@ -118,7 +120,8 @@ for i, p in enumerate(files, 1):
         # para a camada DOM bater pixel a pixel com o canvas na troca.
         Image.fromarray(im).save("scripts/.truck_src.png")
     pic = Image.fromarray(im)
-    pic.save(os.path.join(OUT, f"{i:04d}.webp"), quality=76 if pic.width > 1280 else 78, method=4)
+    assert pic.width == 1920, f"quadro {i} com {pic.width}px: esperava 1920"
+    pic.save(os.path.join(OUT, f"{i:04d}.webp"), quality=82, method=4)
     if pic.width != 1280:
         pic = pic.resize((1280, round(1280 * pic.height / pic.width)), Image.LANCZOS)
     pic.save(os.path.join(OUT_M, f"{i:04d}.webp"), quality=74, method=4)

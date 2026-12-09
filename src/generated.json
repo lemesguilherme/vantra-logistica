@@ -1,11 +1,11 @@
 {
   "frames": {
-    "count": 513,
+    "count": 509,
     "studioEnd": 190,
     "pushEnd": 230,
     "oceanStart": 231,
-    "cloudsStart": 377,
-    "end": 513
+    "cloudsStart": 375,
+    "end": 509
   },
   "truck": {
     "x": 697.33,
