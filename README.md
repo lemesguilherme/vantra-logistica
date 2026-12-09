@@ -26,7 +26,6 @@ Site institucional cinematográfico para uma transportadora fictícia: a página
 - **`prefers-reduced-motion`:** sem filme nem scroll suave. Cada cena vira uma seção estática com o quadro-chave de fundo e o texto no estado final.
 - **Navegação por capítulos.** Uma trilha discreta com os 6 capítulos (Pátio, Carga, Serviços, Rede, Oceano, Céu) mostra o atual (`aria-current`) e pula para o ponto em que cada cena já assentou, com `lenis.scrollTo` e duração proporcional à distância. Funciona por teclado; no celular mostra só o capítulo atual. Os links do menu e do rodapé usam o mesmo salto.
 - **Contraste do menu medido na timeline inteira** (cor computada do texto contra o fundo real atrás dele, a cada 10 vh). Onde o fundo é irregular entram um véu no topo e uma cápsula de vidro atrás dos links, ligados pela própria timeline; a troca de cor do menu é seca no ponto de cruzamento, sem passar por cinza.
-- **Som ambiente opcional** (desligado por padrão): ruído rosa filtrado com Web Audio, sem arquivos, que muda de leve por cena com rampas longas. `scripts/check_sound.mjs` renderiza o som num `OfflineAudioContext`, mede níveis e estalos e grava um WAV para conferir de ouvido.
 - **Performance:** quadros separados para o celular (1280 px, um sim outro não). As bordas esfumadas viraram 4 degradês pintados por cima do quadro, em vez de um buffer fora da tela com máscara, e a mistura de quadros só acontece no scroll lento.
 
 ### Primeira visita (`node scripts/preload_time.mjs`)
@@ -115,7 +114,6 @@ node scripts/check_white.mjs [--mobile]             # enquadramento do close da 
 node scripts/perf.mjs [--mobile] [--gpu]            # fluidez (usa o build de produção)
 node scripts/preload_time.mjs [--mobile] [--net]    # primeira visita a 10 Mbps (usa o build de produção)
 node scripts/check_prod.mjs <url> [--mobile]        # site publicado: console, 404 e cache dos quadros
-node scripts/check_sound.mjs                        # som ambiente: níveis, estalos e out/som_ambiente.wav
 ```
 
 ## Estrutura
@@ -129,7 +127,6 @@ src/
   rec.ts           roteiro determinístico do modo de gravação
   fx.ts            embaralhar/RGB e contagem ligados ao progresso
   ui.ts, quote.ts  HUD, trilha de capítulos, cursor, botões magnéticos, formulário
-  sound.ts         som ambiente opcional (Web Audio)
   style.css
 scripts/
   build_frames.py, cutout_*.py, build_previews.py       pipeline de assets

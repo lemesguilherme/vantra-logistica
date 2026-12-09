@@ -16,7 +16,6 @@ import { clouds } from './scenes/clouds'
 import { setupQuote } from './quote'
 import { setupRec } from './rec'
 import { setupUI } from './ui'
-import { setupSound } from './sound'
 import { setupTouchLanding, GLIDE_LERP } from './touch'
 
 gsap.registerPlugin(ScrollTrigger, SplitText, MotionPathPlugin)
@@ -67,7 +66,6 @@ async function bootReduced() {
   roadStatic(mobile)
   setupUI({ rec: false })
   setupQuote()
-  setupSound(document.querySelector<HTMLButtonElement>('.sound'))
   const io = new IntersectionObserver(
     (entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add('is-in')),
     { threshold: 0.2 },
@@ -107,7 +105,6 @@ async function boot() {
   tl.set({}, {}, TOTAL) // garante a duração total exata
 
   const chapters = [...document.querySelectorAll<HTMLButtonElement>('[data-chapter]')]
-  const sound = setupSound(REC ? null : document.querySelector<HTMLButtonElement>('.sound'))
   let sceneIdx = -1
   const onUpdate = () => {
     // Rolou antes de a entrada do hero terminar: a entrada (por tempo) ainda animaria as linhas do
@@ -124,7 +121,6 @@ async function boot() {
     if (i !== sceneIdx) {
       sceneIdx = i
       chapters.forEach((b, k) => (k === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')))
-      sound.scene(i)
     }
   }
   tl.eventCallback('onUpdate', onUpdate)
