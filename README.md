@@ -2,7 +2,7 @@
 
 Site institucional cinematográfico para uma transportadora fictícia: a página inteira é um filme guiado pelo scroll, do pátio de contêineres ao porto e acima das nuvens, com transições por máscara e painéis em vez de cortes secos.
 
-**Demo:** _em breve_
+**Demo:** [vantra-logistica.vercel.app](https://vantra-logistica.vercel.app)
 
 ![Demonstração: serviços, estrada, oceano e nuvens](docs/demo.gif)
 
@@ -83,6 +83,7 @@ node scripts/shots.mjs nome 0,140,300 [--mobile]   # screenshots em posições d
 node scripts/check_rec.mjs                          # títulos assentados nas pausas do vídeo
 node scripts/check_white.mjs [--mobile]             # enquadramento do close da cena 1
 node scripts/perf.mjs [--mobile] [--gpu]            # fluidez (usa o build de produção)
+node scripts/check_prod.mjs <url> [--mobile]        # site publicado: console, 404 e cache dos quadros
 ```
 
 ## Estrutura
