@@ -143,6 +143,7 @@ node scripts/audit_res.mjs                          # ampliação efetiva por ce
 node scripts/ship_crop.mjs <rótulo>                 # crops a 100% do navio e do guindaste no iPhone
 node scripts/touch_perf.mjs                         # toque real (CDP), CPU 4×, 4G: fps, capítulos por passada, prévias
 node scripts/paint_audit.mjs                        # trace do Chrome: quem repinta durante o scroll
+node scripts/check_chapters.mjs [--mobile]          # contraste AA da trilha de capítulos a cada 10 vh do filme
 ```
 
 ## Estrutura

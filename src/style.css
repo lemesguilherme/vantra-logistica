@@ -6,7 +6,7 @@
   --gray: #9aa0a6;
   --ui: #0e1116; /* cor da UI fixa no topo; a timeline troca nas cenas escuras */
   --ui-b: #0e1116; /* idem, UI da base (indicador de scroll, trilha de capítulos) */
-  --ui-b-bg: rgba(239, 237, 232, 0.8); /* vidro atrás da trilha: o tom oposto ao do texto */
+  --ui-b-bg: rgba(239, 237, 232, 0.94); /* pílula atrás da trilha: o tom oposto ao do texto (ver timeline.ts) */
   --scrim: rgba(4, 10, 28, 0); /* véu atrás do topo, ligado nas cenas de fundo irregular */
   --pill: rgba(8, 14, 34, 0); /* cápsula de vidro do menu (só no oceano) */
   --pill-line: rgba(255, 255, 255, 0);
@@ -430,9 +430,11 @@ a {
   padding: 0 8px;
   border-radius: 999px;
   color: var(--ui-b);
-  /* some no fundo liso do estúdio; só aparece quando há imagem atrás (caminhão, estrada).
-     Sem backdrop-filter: por cima do canvas, que muda a cada quadro, o blur custaria todo quadro */
+  /* Pílula quase sólida (contraste AA em qualquer quadro: ver UI_B_* em timeline.ts e
+     scripts/check_chapters.mjs) com um filete da cor do texto, para continuar leve. Sem
+     backdrop-filter: por cima do canvas, que muda a cada quadro, o blur custaria todo quadro */
   background: var(--ui-b-bg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-b) 12%, transparent);
 }
 .chapters ol {
   display: flex;
@@ -474,7 +476,7 @@ a {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
-  opacity: 0.5;
+  opacity: 0.72; /* inativo: ainda ≥ 4,5:1 sobre a pílula */
   cursor: pointer;
   transition: opacity 0.3s;
 }

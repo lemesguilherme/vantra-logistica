@@ -1,6 +1,6 @@
 import gsap from 'gsap'
 import type { Ctx } from '../main'
-import { at } from '../timeline'
+import { at, UI_B_DARK, UI_B_LIGHT } from '../timeline'
 import { STUDIO_BG } from '../film'
 import gen from '../generated.json'
 
@@ -193,7 +193,8 @@ export function road({ tl, mobile }: Ctx) {
   tl.to('.hud__nav', { autoAlpha: 1, duration: 10 }, s.to - 4)
   // parte da menor largura que ainda cobre tudo: o papel aparece já no primeiro instante
   tl.fromTo(roads, { attr: { 'stroke-width': L.cover } }, { ...fixed, attr: { 'stroke-width': L.width }, duration: 34, ease: 'power2.out' }, START)
-  tl.to(document.documentElement, { '--ui': '#0e1116', '--ui-b': '#0e1116', '--ui-b-bg': 'rgba(239,237,232,0.8)', duration: 8 }, START + 4)
+  tl.to(document.documentElement, { '--ui': '#0e1116', duration: 8 }, START + 4)
+  tl.set(document.documentElement, UI_B_LIGHT, START + 8)
   tl.to(lanes, { opacity: 1, duration: 10 }, s.from + 30)
 
   // 2) Título aparece cinza e se preenche de cobalto com o scroll
@@ -253,8 +254,6 @@ export function road({ tl, mobile }: Ctx) {
     document.documentElement,
     {
       '--ui': STUDIO_BG,
-      '--ui-b': STUDIO_BG,
-      '--ui-b-bg': 'rgba(8,14,34,0.6)',
       '--scrim': 'rgba(4,10,28,0.62)',
       '--pill': 'rgba(8,14,34,0.42)',
       '--pill-line': 'rgba(255,255,255,0.14)',
@@ -263,5 +262,6 @@ export function road({ tl, mobile }: Ctx) {
     OPEN + 8,
   )
   tl.set(document.documentElement, { '--pill-blur': 'blur(12px)' }, OPEN + 8)
+  tl.set(document.documentElement, UI_B_DARK, OPEN + 12)
   tl.set(layer, { visibility: 'hidden' }, s.to)
 }

@@ -12,5 +12,12 @@ export const SCENES = [
 
 export const TOTAL = 1000
 
+// Trilha de capítulos (e indicador de scroll): dois estados de cor, trocados a seco pela timeline
+// (tl.set) no ponto em que o fundo atrás dela muda. Com tween, texto e pílula passavam juntos pelos
+// mesmos cinzas no meio da troca (contraste ~1:1). A pílula é quase sólida: nenhum quadro do filme
+// (contêiner vermelho, espuma, nuvens) aparece o bastante através dela para derrubar o AA.
+export const UI_B_LIGHT = { '--ui-b': '#0e1116', '--ui-b-bg': 'rgba(239,237,232,0.94)' }
+export const UI_B_DARK = { '--ui-b': '#EFEDE8', '--ui-b-bg': 'rgba(8,14,34,0.9)' }
+
 export type SceneKey = (typeof SCENES)[number]['key']
 export const at = (key: SceneKey) => SCENES.find((s) => s.key === key)!

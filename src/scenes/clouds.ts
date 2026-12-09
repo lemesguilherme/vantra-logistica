@@ -1,7 +1,7 @@
 import gsap from 'gsap'
 import SplitText from 'gsap/SplitText'
 import type { Ctx } from '../main'
-import { at } from '../timeline'
+import { at, UI_B_LIGHT } from '../timeline'
 import { F } from '../film'
 import { scrambler } from '../fx'
 import { setLines } from './hero'
@@ -38,7 +38,7 @@ export function clouds({ tl, film, mobile }: Ctx) {
     s.from + 22,
   )
   tl.set(root, { '--pill-blur': 'none' }, s.from + 28)
-  tl.to(root, { '--ui-b': '#0e1116', '--ui-b-bg': 'rgba(239,237,232,0.8)', duration: 10 }, s.from + 44)
+  tl.set(root, UI_B_LIGHT, s.from + 49)
 
   // "Resposta em 15 minutos" (embaralha curto e assenta)
   const set = scrambler(fastTitle)

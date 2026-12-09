@@ -1,7 +1,7 @@
 import gsap from 'gsap'
 import SplitText from 'gsap/SplitText'
 import type { Ctx } from '../main'
-import { at } from '../timeline'
+import { at, UI_B_DARK } from '../timeline'
 import { F, TRUCK, STUDIO_BG } from '../film'
 import { scrambler } from '../fx'
 import { setLines } from './hero'
@@ -70,7 +70,7 @@ export function services({ tl, film, mobile }: Ctx) {
   // Painel sobe até a metade e o caminhão vai para a borda
   tl.to(st, { panel: HOLD, duration: 42, ease: 'power3.inOut' }, s.from + 24)
   tl.to(st, { p: 1, duration: 42, ease: 'none' }, s.from + 24)
-  tl.to(root, { '--ui-b': STUDIO_BG, '--ui-b-bg': 'rgba(8,14,34,0.6)', duration: 6 }, s.from + 40)
+  tl.set(root, UI_B_DARK, s.from + 43)
 
   // Conteúdo do painel
   tl.fromTo(split.lines, { yPercent: 110 }, { ...fixed, yPercent: 0, stagger: 4, duration: 20, ease: 'power3.out' }, s.from + 44)
