@@ -1,3 +1,4 @@
+import './fonts.css'
 import './style.css'
 import gsap from 'gsap'
 import ScrollTrigger from 'gsap/ScrollTrigger'
@@ -40,6 +41,7 @@ window.scrollTo(0, 0)
 const film = new Film(document.querySelector<HTMLCanvasElement>('.film')!, { mobile })
 film.hq = REC
 if (params.has('perf')) {
+  ;(window as any).__film = film
   // tempo de desenho do canvas por quadro (lido por scripts/perf.mjs)
   const renderTimes: number[] = []
   ;(window as any).__renderTimes = renderTimes
@@ -67,8 +69,22 @@ async function bootReduced() {
   document.body.classList.remove('is-loading')
 }
 
+// Imagens que só aparecem nas cenas 3 e 4 (recortes dos caminhões): fora do caminho crítico,
+// carregam depois que a cortina abre
+function loadDeferred() {
+  document.querySelectorAll<HTMLImageElement | SVGImageElement>('[data-src]').forEach((el) => {
+    const url = el.dataset.src!
+    if (el instanceof HTMLImageElement) el.src = url
+    else el.setAttribute('href', url)
+    el.removeAttribute('data-src')
+  })
+}
+
 async function boot() {
   if (reduced && !REC) return bootReduced()
+  // Os quadros começam a baixar já, em paralelo com as fontes (antes ficavam esperando por elas)
+  let target = 0
+  const loading = film.load((p) => (target = p), { firstFull: 20 })
   await document.fonts.ready
 
   // Timeline mestre: 1 unidade = 1vh de scroll
@@ -86,6 +102,15 @@ async function boot() {
   const counterName = document.querySelector('[data-scene-name]')!
   let sceneIdx = -1
   const onUpdate = () => {
+    // Rolou antes de a entrada do hero terminar: a entrada (por tempo) ainda animaria as linhas do
+    // título de volta para o lugar, por cima do que o scroll já escondeu. Ela pula para o fim e a
+    // timeline do scroll é reaplicada na posição atual.
+    if (intro.progress() < 1 && tl.time() > 1) {
+      intro.progress(1)
+      const t = tl.time()
+      tl.time(0, true)
+      tl.time(t)
+    }
     const v = tl.time()
     const i = Math.max(0, SCENES.findIndex((s) => v >= s.from && v < s.to))
     if (i !== sceneIdx) {
@@ -122,8 +147,8 @@ async function boot() {
   setupQuote()
 
   if (REC) {
-    const { all } = film.load(() => {}, 1)
-    setupRec({ tl, st, intro, film, ready: all })
+    loadDeferred()
+    setupRec({ tl, st, intro, film, ready: loading.all })
     document.body.classList.remove('is-loading')
     return
   }
@@ -132,7 +157,6 @@ async function boot() {
   const countEl = document.querySelector<HTMLElement>('[data-count]')!
   const bar = document.querySelector<HTMLElement>('.preloader__bar i')!
   const shown = { v: 0 }
-  let target = 0
   const tick = () => {
     shown.v += (target - shown.v) * 0.12
     const n = Math.min(100, Math.round(shown.v * 100))
@@ -140,21 +164,29 @@ async function boot() {
     bar.style.transform = `scaleX(${shown.v})`
   }
   gsap.ticker.add(tick)
-  const { ready } = film.load((p) => (target = p), mobile ? 0.35 : 0.3)
-  await Promise.all([ready, new Promise((r) => setTimeout(r, 900))])
+  // Libera com os ~20 primeiros quadros (o hero) + prévias leves do filme todo; o resto chega em
+  // segundo plano, por proximidade do scroll (ver Film.load)
+  await Promise.all([loading.ready, new Promise((r) => setTimeout(r, 500))])
   target = 1
-  await new Promise<void>((r) => gsap.to(shown, { v: 1, duration: 0.5, ease: 'power2.out', onComplete: r }))
+  await new Promise<void>((r) => gsap.to(shown, { v: 1, duration: 0.2, ease: 'power2.out', onComplete: r }))
   gsap.ticker.remove(tick)
 
   const out = gsap.timeline()
   out
-    .to('.preloader__count span', { yPercent: -100, duration: 0.6, ease: 'power3.in' })
-    .to('.preloader', { clipPath: 'inset(0 0 100% 0)', duration: 1.0, ease: 'expo.inOut' }, 0.35)
-    .add(() => intro.play(), 0.75)
+    .to('.preloader__count span', { yPercent: -100, duration: 0.45, ease: 'power3.in' })
+    .add(() => {
+      document.documentElement.dataset.revealed = '1' // cortina começa a abrir
+      film.blankFrames = 0 // só conta o que alguém pode ver
+    }, 0.15)
+    .to('.preloader', { clipPath: 'inset(0 0 100% 0)', duration: 0.9, ease: 'expo.inOut' }, 0.15)
+    .add(() => {
+      intro.play()
+      lenis?.start()
+      loadDeferred()
+    }, 0.5)
     .add(() => {
       document.querySelector('.preloader')?.remove()
       document.body.classList.remove('is-loading')
-      lenis?.start()
     })
 }
 

@@ -10,9 +10,8 @@
     <meta property="og:image" content="/img/og.jpg" />
     <meta name="theme-color" content="#EFEDE8" />
     <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/archivo-latin.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-latin.woff2" crossorigin />
     <link rel="preload" as="image" href="/frames/0001.webp" />
   </head>
   <body>
@@ -120,7 +119,7 @@
                 </li>
               </ul>
             </div>
-            <img class="s3__truck" src="/img/caminhao.png" alt="" width="506" height="151" decoding="async" />
+            <img class="s3__truck" data-src="/img/caminhao.png" alt="" width="506" height="151" decoding="async" />
           </div>
 
           <!-- Cena 4: a estrada vista de cima (SVG gerado em src/scenes/road.ts) -->

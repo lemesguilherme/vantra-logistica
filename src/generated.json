@@ -23,5 +23,9 @@
       "h": 478
     },
     "containerW": 124.0
+  },
+  "previews": {
+    "stride": 8,
+    "width": 480
   }
 }

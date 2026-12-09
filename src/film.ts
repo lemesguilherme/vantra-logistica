@@ -33,13 +33,20 @@ const hexA = (hex: string, a: number) => {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`
 }
 
-const src = (i: number, mobile: boolean) => `/${mobile ? 'frames-m' : 'frames'}/${String(i).padStart(4, '0')}.webp`
+const pad = (i: number) => String(i).padStart(4, '0')
+const src = (i: number, mobile: boolean) => `/${mobile ? 'frames-m' : 'frames'}/${pad(i)}.webp`
+const previewSrc = (i: number) => `/frames-p/${pad(i)}.webp`
+const PREVIEW_STRIDE: number = gen.previews.stride
+
+const Tier = { None: 0, Preview: 1, Mid: 2, Full: 3 } as const
+type Tier = (typeof Tier)[keyof typeof Tier]
 
 export class Film {
   canvas: HTMLCanvasElement
   ctx: CanvasRenderingContext2D
   imgs: (HTMLImageElement | undefined)[] = []
-  loaded: boolean[] = []
+  tier: Tier[] = [] // melhor versão já decodificada de cada quadro
+  blankFrames = 0 // quadros desenhados sem nenhuma imagem disponível (medido por scripts/preload_time.mjs)
   frame = 1
   prevFrame = 1
   hq = false // modo gravação: mistura sempre e suavização máxima (o custo não importa)
@@ -72,36 +79,76 @@ export class Film {
     this.dirty = true
   }
 
-  /** Ordem inteligente: a cada 8, depois 4, 2 e 1. Resolve quando `readyAt` (0–1) estiver carregado. */
-  load(onProgress: (p: number) => void, readyAt = 0.5): { ready: Promise<void>; all: Promise<void> } {
-    const order: number[] = []
-    const seen = new Set<number>()
-    for (const stride of [8, 4, 2, 1]) {
-      if (stride < this.step) continue
-      for (let i = 1; i <= FRAME_COUNT; i += stride) if (!seen.has(i)) (seen.add(i), order.push(i))
-    }
-    const total = order.length
-    const need = Math.ceil(total * readyAt)
-    let done = 0
+  /**
+   * Carga em duas fases.
+   * 1) "pronto": os `firstFull` primeiros quadros (o hero) + uma prévia leve (frames-p/, 480 px) a
+   *    cada 8 quadros do filme inteiro. É pouco peso, e o canvas já tem algo para desenhar em
+   *    qualquer posição do scroll. No desktop o hero entra na versão de 1280 px (frames-m/): ele é
+   *    desenhado afastado e não precisa do 1080p, que chega depois, com prioridade menor.
+   * 2) em segundo plano: os quadros completos restantes, sempre o mais próximo da posição atual
+   *    primeiro (com preferência para a frente, que é para onde o scroll costuma ir). Cada quadro
+   *    completo substitui a prévia daquele trecho.
+   * `all` resolve quando todos os quadros completos chegaram (o modo gravação espera por ele).
+   */
+  load(onProgress: (p: number) => void, opts: { firstFull: number }): { ready: Promise<void>; all: Promise<void> } {
+    const mobile = this.step === 2
+    const fullSet: number[] = []
+    for (let i = 1; i <= FRAME_COUNT; i += this.step) fullSet.push(i)
+    const readyQueue: { i: number; tier: Tier }[] = []
+    const heroTier = mobile ? Tier.Full : Tier.Mid
+    for (const i of fullSet) if (i <= opts.firstFull) readyQueue.push({ i, tier: heroTier })
+    for (let i = 1; i <= FRAME_COUNT; i += PREVIEW_STRIDE) if (i > opts.firstFull) readyQueue.push({ i, tier: Tier.Preview })
+    const pendingFull = new Set(mobile ? fullSet.filter((i) => i > opts.firstFull) : fullSet)
+
+    const need = readyQueue.length
+    let readyDone = 0
+    let fullLeft = fullSet.length
     let resolveReady!: () => void
     let resolveAll!: () => void
     const ready = new Promise<void>((r) => (resolveReady = r))
     const all = new Promise<void>((r) => (resolveAll = r))
-    let cursor = 0
+
+    // próximo quadro completo: o mais perto da posição atual (para trás "custa" o dobro)
+    const pickNearest = () => {
+      const f = this.frame
+      let best = -1
+      let bestScore = Infinity
+      for (const i of pendingFull) {
+        const d = i - f
+        // quem já tem a versão de 1280 px só sobe para 1080p depois dos vizinhos que não têm nada
+        const score = (d >= 0 ? d : -d * 2) + ((this.tier[i] ?? 0) >= Tier.Mid ? 40 : 0)
+        if (score < bestScore) (bestScore = score), (best = i)
+      }
+      if (best > 0) pendingFull.delete(best)
+      return best
+    }
+
     const next = () => {
-      if (cursor >= total) return
-      const i = order[cursor++]
+      let task: { i: number; tier: Tier } | undefined = readyQueue.shift()
+      const isReadyTask = !!task
+      if (!task) {
+        const i = pickNearest()
+        if (i < 0) return
+        task = { i, tier: Tier.Full }
+      }
+      const { i, tier } = task
       const img = new Image()
       img.decoding = 'async'
-      img.src = src(i, this.step === 2)
+      img.src = tier === Tier.Full ? src(i, mobile) : tier === Tier.Mid ? src(i, true) : previewSrc(i)
       const finish = () => {
-        this.imgs[i] = img
-        this.loaded[i] = true
-        done++
-        onProgress(Math.min(1, done / need))
-        if (done === need) resolveReady()
-        if (done === total) resolveAll()
-        if (Math.abs(i - this.frame) < 10) this.dirty = true
+        // nunca troca um quadro completo por uma prévia que chegou depois
+        if ((this.tier[i] ?? Tier.None) < tier && img.naturalWidth > 0) {
+          this.imgs[i] = img
+          this.tier[i] = tier
+          if (Math.abs(i - this.frame) < PREVIEW_STRIDE * 2) this.dirty = true
+        }
+        if (isReadyTask) {
+          readyDone++
+          onProgress(readyDone / need)
+          if (readyDone === need) resolveReady()
+        }
+        if (tier === Tier.Full && --fullLeft === 0) resolveAll()
+        if (tier === Tier.Mid && mobile) fullLeft-- // (no celular a versão de 1280 px já é a completa)
         next()
       }
       img.decode().then(finish, finish)
@@ -110,11 +157,10 @@ export class Film {
     return { ready, all }
   }
 
+  /** Quadro carregado mais próximo (qualquer qualidade) numa direção; -1 se não houver. */
   private nearest(f: number, dir: -1 | 1): number {
-    let i = dir < 0 ? Math.floor(f) : Math.ceil(f)
-    for (let k = 0; k < 64; k++, i += dir) {
-      if (i < 1 || i > FRAME_COUNT) break
-      if (this.loaded[i]) return i
+    for (let i = dir < 0 ? Math.floor(f) : Math.ceil(f); i >= 1 && i <= FRAME_COUNT; i += dir) {
+      if (this.tier[i]) return i
     }
     return -1
   }
@@ -145,7 +191,10 @@ export class Film {
     const lo = this.nearest(this.frame, -1)
     const hi = this.nearest(this.frame, 1)
     const a = lo > 0 ? this.imgs[lo] : hi > 0 ? this.imgs[hi] : undefined
-    if (!a) return
+    if (!a) {
+      this.blankFrames++
+      return
+    }
     const b = lo > 0 && hi > 0 && hi !== lo ? this.imgs[hi] : undefined
     const t = b ? (this.frame - lo) / (hi - lo) : 0
 
