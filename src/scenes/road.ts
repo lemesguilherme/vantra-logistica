@@ -18,6 +18,7 @@ type Layout = {
   vb: [number, number]
   road: string
   width: number
+  cover: number // largura de traço que ainda cobre a tela toda (2 × maior distância de um canto à estrada)
   truckW: number // largura do caminhão (unidades do viewBox); ~40% da estrada
   head: { x: number; y: number; size: number; lines: string[] }
   // etapas: fração do path, lado da legenda (1 = direita do sentido, -1 = esquerda) e distância
@@ -31,6 +32,7 @@ const DESKTOP: Layout = {
   road:
     'M 1340 1040 L 1340 770 Q 1340 660 1230 660 L 370 660 Q 260 660 260 550 L 260 390 Q 260 280 370 280 L 690 280 Q 800 280 800 170 L 800 -160',
   width: 110,
+  cover: 1700,
   truckW: 44,
   head: { x: 340, y: 430, size: 68, lines: ['Confiabilidade', 'em cada etapa.'] },
   ms: [
@@ -47,6 +49,7 @@ const MOBILE: Layout = {
   road:
     'M 560 1760 L 560 1250 Q 560 1160 470 1160 L 270 1160 Q 180 1160 180 1070 L 180 770 Q 180 680 270 680 L 280 680 Q 370 680 370 590 L 370 -180',
   width: 90,
+  cover: 1000,
   truckW: 36,
   head: { x: 40, y: 1290, size: 40, lines: ['Confiabilidade', 'em cada', 'etapa.'] },
   ms: [
@@ -76,7 +79,7 @@ function doorSVG(L: Layout, id: string) {
       </linearGradient>
     </defs>
     <rect width="${w}" height="${h}" fill="${STUDIO_BG}"/>
-    <path class="s4__road" d="${L.road}" fill="none" stroke="${NAVY}" stroke-width="4200" stroke-linejoin="round"/>
+    <path class="s4__road" d="${L.road}" fill="none" stroke="${NAVY}" stroke-width="${L.cover}" stroke-linejoin="round"/>
     <path class="s4__lane" d="${L.road}" fill="none" stroke="rgba(239,237,232,.28)" stroke-width="2" stroke-dasharray="18 22"/>
     <text class="s4__head" font-size="${size}" fill="url(#fill-${id})">${text}</text>
     <g class="s4__ms"></g>
@@ -156,8 +159,8 @@ export function road({ tl, mobile }: Ctx) {
     </defs>
     <path class="s4__guide" d="${L.road}" fill="none" stroke="none"/>
     <g class="s4__truck" filter="url(#truck-shadow)">
-      <image class="s4__trailer" href="/img/caminhao-cima-carreta.png" x="${-L.truckW / 2}" y="${-trH / 2}" width="${L.truckW}" height="${trH}"/>
-      <image class="s4__cab" href="/img/caminhao-cima-cabine.png" x="${-L.truckW / 2}" y="${-cabH / 2}" width="${L.truckW}" height="${cabH}"/>
+      <image class="s4__trailer" data-src="/img/caminhao-cima-carreta.png" x="${-L.truckW / 2}" y="${-trH / 2}" width="${L.truckW}" height="${trH}"/>
+      <image class="s4__cab" data-src="/img/caminhao-cima-cabine.png" x="${-L.truckW / 2}" y="${-cabH / 2}" width="${L.truckW}" height="${cabH}"/>
     </g>`
   layer.appendChild(over)
   const guide = over.querySelector<SVGPathElement>('.s4__guide')!
@@ -179,14 +182,17 @@ export function road({ tl, mobile }: Ctx) {
   gsap.set(truck, { opacity: 0 })
 
   // 1) O painel azul-marinho vira estrada (cobre tudo → traço da estrada)
-  tl.set(layer, { visibility: 'visible' }, s.from - 6)
+  // começa assim que o painel da cena 3 fica cheio e o caminhão sai (~456vh): sem trecho só azul
+  const START = s.from - 14
+  tl.set(layer, { visibility: 'visible' }, START - 1)
   // opacity (não visibility): filhos da cena 3 têm visibility própria e "vazariam"
-  tl.set('.s3', { opacity: 0 }, s.from - 2)
+  tl.set('.s3', { opacity: 0 }, START)
   // os links do menu cruzariam a estrada final (centro); somem durante a cena
   tl.to('.hud__nav', { autoAlpha: 0, duration: 10 }, s.from + 10)
   tl.to('.hud__nav', { autoAlpha: 1, duration: 10 }, s.to - 4)
-  tl.fromTo(roads, { attr: { 'stroke-width': 4200 } }, { ...fixed, attr: { 'stroke-width': L.width }, duration: 34, ease: 'power3.inOut' }, s.from)
-  tl.to(document.documentElement, { '--ui': '#0e1116', '--ui-b': '#0e1116', duration: 8 }, s.from + 14)
+  // parte da menor largura que ainda cobre tudo: o papel aparece já no primeiro instante
+  tl.fromTo(roads, { attr: { 'stroke-width': L.cover } }, { ...fixed, attr: { 'stroke-width': L.width }, duration: 34, ease: 'power2.out' }, START)
+  tl.to(document.documentElement, { '--ui': '#0e1116', '--ui-b': '#0e1116', duration: 8 }, START + 4)
   tl.to(lanes, { opacity: 1, duration: 10 }, s.from + 30)
 
   // 2) Título aparece cinza e se preenche de cobalto com o scroll
