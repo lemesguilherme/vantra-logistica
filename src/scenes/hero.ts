@@ -111,7 +111,7 @@ export function heroCrane(film: Film) {
 // contato tangente parece esbarrão. O bloco de texto do hero (eyebrow, título e frase) desce ou
 // sobe para a ponta entrar sempre OVERLAP × corpo da fonte na base da última linha: a mesma
 // composição em qualquer desktop, cobrindo só um pedaço pequeno de uma letra.
-const OVERLAP = 0.15
+const OVERLAP = 0.25
 const MAX_SHIFT = 0.1 // da altura da tela
 const measure = document.createElement('canvas').getContext('2d')!
 
