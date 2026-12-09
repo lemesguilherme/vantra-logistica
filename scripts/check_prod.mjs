@@ -1,5 +1,7 @@
 // Teste da URL publicada: carrega em modo normal, rola o filme inteiro e reporta erros de console,
-// respostas 4xx/5xx, quadros carregados e o cache dos quadros.
+// respostas 4xx/5xx, quadros carregados (por pasta) e o cache dos arquivos estáticos.
+// FALHA (código de saída 1) se houver erro de console, resposta 4xx/5xx ou qualquer arquivo de
+// /frames*/, /img/ ou /fonts/ sem "immutable" no Cache-Control.
 // Uso: node scripts/check_prod.mjs <url> [--mobile]
 import { chromium } from 'playwright'
 import { mkdirSync } from 'node:fs'
@@ -15,15 +17,19 @@ const page = await browser.newPage(
 )
 const errors = []
 const bad = []
-let frames = 0
-let cache = ''
+const frames = {} // pasta → quantidade (frames, frames-m, frames-mp, frames-p)
+const statics = { ok: 0, bad: [] } // /frames*/, /img/, /fonts/ e o Cache-Control de cada um
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
 page.on('pageerror', (e) => errors.push(e.message))
 page.on('response', (r) => {
   if (r.status() >= 400) bad.push(`${r.status()} ${r.url()}`)
-  if (/\/frames(-m)?\/\d+\.webp$/.test(r.url())) {
-    frames++
-    cache ||= r.headers()['cache-control'] ?? '(sem)'
+  const path = new URL(r.url()).pathname
+  const dir = path.match(/^\/(frames[^/]*)\//)?.[1]
+  if (dir) frames[dir] = (frames[dir] ?? 0) + 1
+  if (r.status() < 400 && (dir || /^\/(img|fonts)\//.test(path))) {
+    const cc = r.headers()['cache-control'] ?? '(sem)'
+    if (/immutable/.test(cc) && /max-age=31536000/.test(cc)) statics.ok++
+    else statics.bad.push(`${cc}  ${path}`)
   }
 })
 const t0 = Date.now()
@@ -42,8 +48,12 @@ await page.waitForTimeout(1500)
 await page.evaluate(() => window.scrollTo(0, document.querySelector('.track').offsetHeight * 0.55))
 await page.waitForTimeout(2500)
 await page.screenshot({ path: `out/shots/${tag}_meio.png` })
-console.log(`${mobile ? 'celular' : 'desktop'}: preloader liberou em ${ready}s · quadros baixados: ${frames}`)
-console.log(`  cache dos quadros: ${cache}`)
+const nFrames = Object.values(frames).reduce((a, b) => a + b, 0)
+console.log(`${mobile ? 'celular' : 'desktop'}: preloader liberou em ${ready}s · quadros baixados: ${nFrames} (${Object.entries(frames).map(([k, v]) => `${k} ${v}`).join(' · ')})`)
+console.log(`  cache immutable de 1 ano: ${statics.ok} ok, ${statics.bad.length} sem${statics.bad.length ? '\n   ' + statics.bad.slice(0, 8).join('\n   ') : ''}`)
 console.log(`  respostas 4xx/5xx: ${bad.length}${bad.length ? '\n   ' + bad.slice(0, 8).join('\n   ') : ''}`)
 console.log(`  erros de console: ${errors.length}${errors.length ? '\n   ' + errors.slice(0, 8).join('\n   ') : ''}`)
 await browser.close()
+const fail = statics.bad.length > 0 || bad.length > 0 || errors.length > 0 || nFrames === 0
+console.log(fail ? 'FALHOU' : 'ok')
+process.exitCode = fail ? 1 : 0
