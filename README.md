@@ -12,8 +12,8 @@ Site institucional cinematográfico para uma transportadora fictícia: a página
 
 ## Destaques técnicos
 
-- **Sequência de quadros num `<canvas>` ligada ao scroll** (a técnica dos sites de produto da Apple). São 509 quadros a 24 fps, extraídos das três cenas-fonte em 1080p: no desktop, WebP de 1920 px (qualidade 82); no celular, 1280 px. Desenho do quadro mais próximo já carregado, com suavização de imagem em qualidade alta, mistura com o quadro vizinho no scroll lento e DPR limitado a 2. O quadro é desenhado dentro de uma "câmera" animável (zoom, ponto focal, bordas esfumadas), o que permite aproximar e recuar sem trocar de vídeo.
-- **Carregamento em duas fases.** O preloader libera com os 20 primeiros quadros (o hero) + um atlas de prévias: uma imagem só, com 1 a cada 8 quadros do filme inteiro em 400 px. São ~21 requisições e ~1 MB, porque numa conexão real o que pesa é a latência de cada requisição, não os bytes. O resto chega em segundo plano, sempre o quadro mais próximo da posição do scroll primeiro, e substitui a prévia daquele trecho. Quem rola rápido logo de cara vê a prévia suave por um instante, nunca um quadro vazio. As fontes são servidas pelo próprio site e as imagens das cenas 3 e 4 só carregam depois que a cortina abre.
+- **Sequência de quadros num `<canvas>` ligada ao scroll** (a técnica dos sites de produto da Apple). São 509 quadros a 24 fps, extraídos das três cenas-fonte em 1080p: no desktop, WebP de 1920 px (qualidade 82); no celular, 1280 px, e nas cenas em cover (oceano e nuvens) com o aparelho em pé, só a faixa central de 720 × 1080 da fonte em resolução cheia (`public/frames-mp`), desenhada na mesma área do quadro de onde foi recortada. Desenho do quadro mais próximo já carregado, com suavização de imagem em qualidade alta, mistura com o quadro vizinho no scroll lento e DPR limitado a 2 (celular incluso). O quadro é desenhado dentro de uma "câmera" animável (zoom, ponto focal, bordas esfumadas), o que permite aproximar e recuar sem trocar de vídeo.
+- **Carregamento em duas fases.** O preloader libera com os 20 primeiros quadros (o hero) + um atlas de prévias: uma imagem só, com 1 a cada 8 quadros do filme inteiro em 400 px. São ~21 requisições e ~1 MB, porque numa conexão real o que pesa é a latência de cada requisição, não os bytes. O resto chega em segundo plano, no sentido do scroll e com antecedência proporcional à velocidade (1 a cada 4 quadros primeiro, depois o resto), e substitui a prévia daquele trecho; o desenho prefere um quadro completo a até 6 de distância à prévia. Quem rola rápido logo de cara vê a prévia suave por um instante, nunca um quadro vazio. As fontes são servidas pelo próprio site e as imagens das cenas 3 e 4 só carregam depois que a cortina abre.
 - **Timeline mestre** com GSAP ScrollTrigger e Lenis (no ticker do GSAP). Cada cena é um módulo (`src/scenes/*.ts`) que registra suas animações num intervalo da timeline, em vh de scroll (`src/timeline.ts`).
 - **Pipeline de assets em Python e ffmpeg** (`npm run assets`):
   - achatamento da vinheta do fundo do estúdio por ajuste polinomial (grau 4, só nos pixels de fundo), para o canvas se fundir com a cor da página (`#EFEDE8`) sem borda visível;
@@ -24,7 +24,10 @@ Site institucional cinematográfico para uma transportadora fictícia: a página
 - **Transições por máscara e painéis:** o painel azul-marinho que cobre a tela vira a própria estrada, e a tela se parte como duas portas para revelar o oceano.
 - **Modo de gravação determinístico** (`?rec=1`): o scroll vira uma função do tempo, com pausas nas headlines. O Playwright avança quadro a quadro a 30 fps e o ffmpeg exporta um vídeo 16:9 e um 9:16 (com mockup de notebook e fundo desfocado). Um script confere que nenhum título que embaralha fica no meio do efeito nas pausas.
 - **`prefers-reduced-motion`:** sem filme nem scroll suave. Cada cena vira uma seção estática com o quadro-chave de fundo e o texto no estado final.
-- **Navegação por capítulos.** Uma trilha discreta com os 6 capítulos (Pátio, Carga, Serviços, Rede, Oceano, Céu) mostra o atual (`aria-current`) e pula para o ponto em que cada cena já assentou, com `lenis.scrollTo` e duração proporcional à distância. Funciona por teclado; no celular mostra só o capítulo atual. Os links do menu e do rodapé usam o mesmo salto.
+- **Navegação por capítulos.** Uma trilha discreta com os 6 capítulos (Pátio, Carga, Serviços, Rede, Oceano, Céu) mostra o atual (`aria-current`) e pula para o ponto em que cada cena já assentou, com `lenis.scrollTo` e duração proporcional à distância. Funciona por teclado; no celular mostra só o capítulo atual. Os links do menu e do rodapé usam o mesmo salto, e tudo que leva à cotação (aba lateral, "Pedir cotação", "Contato") também, focando o primeiro campo ao chegar.
+- **Scroll no toque** (`src/touch.ts`). No celular cada cena ocupa 1,5× mais scroll que no desktop. O Lenis acompanha o dedo 1:1 (`syncTouch`) e, ao soltar, o deslize é proporcional à velocidade do dedo em px/s (igual em telas de 60 e 120 Hz), com teto de uma tela e freio previsível. Se o deslize termina perto de um ponto de repouso à frente, o filme pousa nele; nunca puxa para trás e qualquer toque cancela. O filme segue o scroll com 0,4 s de atraso. Sem `backdrop-filter` no toque.
+- **Formulário de cotação** (demonstração, nada é enviado). Rota com exemplo, lista de portos (`datalist`) e botão que inverte origem e destino; tipo de carga em chips (rádios nativos num `radiogroup`, setas do teclado); erros embaixo de cada campo com `aria-invalid` e `aria-describedby`, validados ao sair do campo e no envio; "Enviando…" e um card de sucesso com nome e rota (só `textContent`).
+- **Botões.** Um sistema só: primário e secundário, em 2 tamanhos, com hover, `:active` e anel de foco iguais em todo o site (a cor do anel acompanha o fundo), alvos de 44 × 44 px no mínimo e a mesma seta nos três "Pedir cotação". O cursor personalizado some sobre o formulário.
 - **Contraste do menu medido na timeline inteira** (cor computada do texto contra o fundo real atrás dele, a cada 10 vh). Onde o fundo é irregular entram um véu no topo e uma cápsula de vidro atrás dos links, ligados pela própria timeline; a troca de cor do menu é seca no ponto de cruzamento, sem passar por cinza.
 - **Performance:** quadros separados para o celular (1280 px, um sim outro não). As bordas esfumadas viraram 4 degradês pintados por cima do quadro, em vez de um buffer fora da tela com máscara, e a mistura de quadros só acontece no scroll lento.
 
@@ -67,6 +70,27 @@ Com GPU, o custo dos quadros maiores é marginal. A queda aparece só na renderi
 
 A renderização por software (SwiftShader) é o pior caso possível e não representa um aparelho real. Faltam medições em celulares físicos.
 
+### Celular: nitidez e toque (`audit_res.mjs` e `touch_perf.mjs`)
+
+Ampliação efetiva = pixels físicos da tela ÷ pixels da fonte mostrados (considerando cover, zoom da câmera e o limite de DPR do canvas). No oceano e nas nuvens, a tela do iPhone tem 2532 px de altura e a fonte, 1080: esse é o piso possível com o vídeo 1080p.
+
+| iPhone 390×844 @3 | Antes | Depois |
+|---|---|---|
+| Estúdio (pátio, carga) | 2,00× | 1,50× (limite do DPR 2) |
+| Oceano | 3,68× | 2,45× |
+| Nuvens | 3,52× | 2,34× |
+
+Toque real pelo CDP (`Input.dispatchTouchEvent`), 390×844 @3, CPU 4× mais lenta, GPU, 4G emulado (9 Mbps):
+
+| | Antes | Depois |
+|---|---|---|
+| Passada rápida: quanto o filme anda | 325 vh | 83 vh |
+| Capítulos atravessados por passada rápida | até 2 | no máximo 1 |
+| Passadas rápidas: fps / p95 | 42,7 / 50 ms | 54,3 / 33 ms |
+| Passadas lentas: fps / p95 | 57,1 / 33 ms | 60 / 17 ms |
+
+As prévias de 400 px só aparecem na primeira descida até o oceano, entre 5 e 8 s depois da cortina, enquanto o 4G ainda baixa os quadros dessas cenas; depois, nenhuma.
+
 ## Stack
 
 - Vite + TypeScript (vanilla, sem framework)
@@ -86,7 +110,7 @@ npm run build      # gera dist/
 npm run preview    # serve o build
 ```
 
-Os quadros processados já estão em `public/frames` (desktop) e `public/frames-m` (celular), então o site roda sem nenhum passo extra.
+Os quadros processados já estão em `public/frames` (desktop), `public/frames-m` (celular) e `public/frames-mp` (celular em pé, oceano e nuvens), então o site roda sem nenhum passo extra.
 
 ### Regenerar os quadros
 
@@ -94,7 +118,7 @@ Os quadros processados já estão em `public/frames` (desktop) e `public/frames-
 npm run assets
 ```
 
-Lê as cenas-fonte em `assets/video/` e as imagens em `assets/keyframes/`, e gera `public/frames`, `public/frames-m`, o atlas de prévias em `public/frames-p`, os recortes em `public/img` e `src/generated.json`. **Os vídeos e imagens-fonte não estão versionados**: sem eles, esse comando não roda, mas também não é necessário para usar o site.
+Lê as cenas-fonte em `assets/video/` e as imagens em `assets/keyframes/`, e gera `public/frames`, `public/frames-m`, `public/frames-mp`, o atlas de prévias em `public/frames-p`, os recortes em `public/img` e `src/generated.json`. **Os vídeos e imagens-fonte não estão versionados**: sem eles, esse comando não roda, mas também não é necessário para usar o site.
 
 ### Gravar o vídeo de divulgação
 
@@ -113,7 +137,11 @@ node scripts/check_rec.mjs                          # títulos assentados nas pa
 node scripts/check_white.mjs [--mobile]             # enquadramento do close da cena 1
 node scripts/perf.mjs [--mobile] [--gpu]            # fluidez (usa o build de produção)
 node scripts/preload_time.mjs [--mobile] [--net]    # primeira visita a 10 Mbps (usa o build de produção)
-node scripts/check_prod.mjs <url> [--mobile]        # site publicado: console, 404 e cache dos quadros
+node scripts/check_prod.mjs <url> [--mobile]        # site publicado: console, 4xx/5xx e cache; falha se algo de /frames*, /img ou /fonts vier sem immutable
+node scripts/audit_res.mjs                          # ampliação efetiva por cena e por tela (celular, MacBook, 1080p)
+node scripts/ship_crop.mjs <rótulo>                 # crops a 100% do navio e do guindaste no iPhone
+node scripts/touch_perf.mjs                         # toque real (CDP), CPU 4×, 4G: fps, capítulos por passada, prévias
+node scripts/paint_audit.mjs                        # trace do Chrome: quem repinta durante o scroll
 ```
 
 ## Estrutura
@@ -127,12 +155,13 @@ src/
   rec.ts           roteiro determinístico do modo de gravação
   fx.ts            embaralhar/RGB e contagem ligados ao progresso
   ui.ts, quote.ts  HUD, trilha de capítulos, cursor, botões magnéticos, formulário
+  touch.ts         deslize e pouso nos pontos de repouso no toque
   style.css
 scripts/
-  build_frames.py, cutout_*.py, build_previews.py       pipeline de assets
+  build_frames.py, build_frames_portrait.py, cutout_*.py, build_previews.py   pipeline de assets
   record.mjs, shots.mjs, check_*.mjs, perf.mjs, preload_time.mjs   gravação e verificações
 public/
-  frames/, frames-m/, frames-p/   quadros (desktop, celular, atlas de prévias)
+  frames/, frames-m/, frames-mp/, frames-p/   quadros (desktop, celular, celular em pé, atlas de prévias)
   fonts/, img/
 docs/              imagens deste README
 ```
