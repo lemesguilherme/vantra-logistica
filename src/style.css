@@ -541,9 +541,10 @@ a {
 
 /* ───────── Cena 1: hero ───────── */
 .s1 {
-  /* --hero-dy: âncora do título na ponta da lança (desktop; calculada em scenes/hero.ts). No
-     padding, não em translate: o GSAP incorpora `translate` nas transformações que anima */
-  padding: calc(var(--pad) * 0.7 + 44px + 9vh + var(--hero-dy, 0px)) var(--pad) var(--pad);
+  /* --hero-dy/--hero-dx: âncora do título na ponta da lança (desktop; calculada em scenes/hero.ts).
+     No padding, não em translate: o GSAP incorpora `translate` nas transformações que anima */
+  padding: calc(var(--pad) * 0.7 + 44px + 9vh + var(--hero-dy, 0px)) var(--pad) var(--pad)
+    calc(var(--pad) + var(--hero-dx, 0px));
 }
 .s1__eyebrow {
   margin-bottom: clamp(18px, 2.4vh, 32px);
