@@ -15,6 +15,7 @@
   --display: 'Archivo', sans-serif;
   --body: 'Inter', sans-serif;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ring: var(--cobalt); /* anel de foco; trocado por contexto (fundo escuro, sobre cobalto) */
 }
 
 *,
@@ -27,6 +28,13 @@ html {
   background: var(--paper);
   color: var(--ink);
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent; /* o feedback de toque é o :active de cada controle */
+}
+/* foco visível único para links e botões de UI (os .btn têm o mesmo anel) */
+:where(a, button, [role='radio']):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 html.lenis,
 html.lenis body {
@@ -146,6 +154,7 @@ a {
 .mark {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 10px;
   font-family: var(--display);
   font-stretch: 125%;
@@ -163,6 +172,7 @@ a {
 
 /* ───────── HUD ───────── */
 .hud {
+  --ring: var(--ui);
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 50;
@@ -190,7 +200,7 @@ a {
 .hud__nav {
   display: flex;
   gap: clamp(20px, 2.6vw, 44px);
-  padding: 7px 22px;
+  padding: 0 22px;
   border-radius: 999px;
   background: var(--pill);
   box-shadow: inset 0 0 0 1px var(--pill-line);
@@ -204,7 +214,11 @@ a {
 }
 .hud__nav a {
   position: relative;
-  padding: 4px 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
 }
 .hud__end {
   display: flex;
@@ -217,7 +231,7 @@ a {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: 9px;
   height: 1px;
   background: currentColor;
   transform: scaleX(0);
@@ -229,42 +243,101 @@ a {
   transform-origin: left;
 }
 
+/* ───────── Botões: um sistema só ─────────
+   primário (cobalto) e secundário (contorno), em 2 tamanhos (padrão 44 px e --lg 56 px).
+   hover: o primário escurece de baixo para cima; o secundário ganha um fundo leve.
+   :active: scale(0.97) e mais escuro. focus-visible: anel de 2 px com folga de 3 px,
+   na cor --ring (cobalto no papel; cobalto claro no escuro; branco sobre cobalto). */
 .btn {
+  --btn-bg: var(--cobalt);
+  --btn-bg-hover: #1832a8;
+  --btn-bg-active: #12277f;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-width: 44px;
   height: 44px;
   padding: 0 22px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.01em;
+  white-space: nowrap;
   position: relative;
   overflow: hidden;
   isolation: isolate;
   border: 0;
   font-family: var(--body);
   cursor: pointer;
+  transition: transform 0.18s var(--ease-out), background-color 0.2s, box-shadow 0.25s;
 }
 .btn span {
   display: inline-block;
 }
+.btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.btn:active {
+  transform: scale(0.97);
+}
 .btn--solid {
-  background: var(--cobalt);
+  background: var(--btn-bg);
   color: #fff;
 }
 .btn--solid::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--ink);
+  background: var(--btn-bg-hover);
   border-radius: inherit;
   transform: translateY(101%);
-  transition: transform 0.55s var(--ease-out);
+  transition: transform 0.55s var(--ease-out), background-color 0.15s;
   z-index: -1;
 }
 .btn--solid:hover::before {
   transform: translateY(0);
+}
+.btn--solid:active::before {
+  transform: translateY(0);
+  background: var(--btn-bg-active);
+}
+.btn--ghost {
+  background: transparent;
+  color: inherit;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.btn--ghost:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.btn--ghost:active {
+  background: rgba(255, 255, 255, 0.18);
+}
+.btn--lg {
+  height: 56px;
+  padding: 0 30px;
+  font-size: 15px;
+}
+/* CTA primário ("Pedir cotação"): seta que desliza no hover */
+.btn__arrow {
+  width: 16px;
+  height: 16px;
+  margin-left: 10px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.45s var(--ease-out);
+}
+.btn--lg .btn__arrow {
+  width: 18px;
+  height: 18px;
+}
+.btn:hover .btn__arrow,
+.btn:focus-visible .btn__arrow {
+  transform: translateX(4px);
 }
 
 /* Aba vertical fixa à direita */
@@ -281,12 +354,22 @@ a {
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.06em;
-  padding: 22px 11px;
+  padding: 22px 13px;
   border-radius: 0 8px 8px 0;
-  transition: padding 0.4s var(--ease-out);
+  transition: padding 0.4s var(--ease-out), background-color 0.2s;
+  --ring: var(--ui);
+}
+.sidetab::before {
+  /* alvo de toque de 44 px mesmo quando a aba é mais fina (celular) */
+  content: '';
+  position: absolute;
+  inset: 0 -13px;
 }
 .sidetab:hover {
-  padding-left: 16px;
+  padding-left: 18px;
+}
+.sidetab:active {
+  background: #12277f;
 }
 
 /* Indicador de scroll */
@@ -339,6 +422,7 @@ a {
 
 /* Trilha de capítulos: só números; o atual abre o nome (e qualquer um abre no hover/foco) */
 .chapters {
+  --ring: var(--ui-b);
   position: fixed;
   right: calc(var(--pad) + 34px);
   bottom: calc(var(--pad) * 0.8 + 2px);
@@ -368,10 +452,18 @@ a {
   background: currentColor;
   opacity: 0.25;
 }
+.chapters button::after {
+  /* alvo de 44 px de largura sem mudar o espaçamento da trilha */
+  content: '';
+  position: absolute;
+  inset: 0 -7px;
+}
 .chapters button {
+  position: relative;
   display: flex;
   align-items: center;
-  padding: 10px 7px;
+  min-height: 44px;
+  padding: 0 7px;
   border: 0;
   border-radius: 6px;
   background: none;
@@ -815,34 +907,10 @@ a {
   margin-top: clamp(28px, 4.5vh, 52px);
   pointer-events: auto;
 }
-.btn--lg {
-  height: 56px;
-  padding: 0 32px;
-  font-size: 15px;
-}
-/* CTA com seta que desliza no hover */
-.btn__arrow {
-  width: 16px;
-  height: 16px;
-  margin-left: 10px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform 0.45s var(--ease-out);
-}
-.btn:hover .btn__arrow {
-  transform: translateX(4px);
-}
-.btn--ghost {
-  background: transparent;
-  color: inherit;
-  box-shadow: inset 0 0 0 1px currentColor;
-}
 
 /* ───────── Cotação ───────── */
 .quote {
+  --ring: #6d86ff;
   position: relative;
   z-index: 2;
   margin-top: -14vh;
@@ -903,7 +971,7 @@ a {
   --f-line-hover: rgba(239, 237, 232, 0.55);
   --f-bg: rgba(239, 237, 232, 0.06);
   --f-bg-filled: rgba(239, 237, 232, 0.1);
-  --f-ring: #6d86ff; /* cobalto claro: 3:1 ou mais sobre o fundo escuro */
+  --f-ring: var(--ring);
   --f-error: #f08c86;
   --f-error-line: #e0605a;
 }
@@ -1151,6 +1219,7 @@ fieldset.field {
 
 /* Sucesso: no lugar do formulário */
 .quote__done {
+  --ring: #fff;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1196,6 +1265,7 @@ fieldset.field {
 
 /* ───────── Rodapé ───────── */
 .footer {
+  --ring: #6d86ff;
   background: var(--ink);
   color: var(--paper);
   padding: 0 var(--pad) 32px;
@@ -1220,7 +1290,7 @@ fieldset.field {
   padding-bottom: 48px;
 }
 .footer__cols h3 {
-  margin: 0 0 14px;
+  margin: 0 0 4px;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -1232,11 +1302,15 @@ fieldset.field {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 8px;
+  gap: 0;
   font-size: 14px;
   color: #d4d6da;
 }
 .footer__cols a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
   background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
   transition: background-size 0.5s var(--ease-out), color 0.3s;
 }
@@ -1343,9 +1417,7 @@ fieldset.field {
     display: none;
   }
   .btn {
-    height: 38px;
-    padding: 0 16px;
-    font-size: 12px;
+    padding: 0 18px;
   }
   .sidetab {
     font-size: 10px;
@@ -1475,6 +1547,10 @@ fieldset.field {
     grid-template-columns: 1fr;
     margin-top: -8vh;
     border-radius: 20px 20px 0 0;
+    padding-right: calc(var(--pad) + 18px); /* a aba "Fale com um especialista" não cobre os campos */
+  }
+  .footer {
+    padding-right: calc(var(--pad) + 18px);
   }
   .quote__form {
     grid-template-columns: 1fr;
@@ -1624,6 +1700,19 @@ fieldset.field {
   }
   .hud__nav {
     text-shadow: 0 0 5px var(--scrim);
+  }
+  /* feedback de toque em todo link e botão de UI (os .btn e chips já têm o seu) */
+  .mark,
+  .hud__nav a,
+  .chapters button,
+  .footer a {
+    transition: opacity 0.15s;
+  }
+  .mark:active,
+  .hud__nav a:active,
+  .chapters button:active,
+  .footer a:active {
+    opacity: 0.55;
   }
 }
 

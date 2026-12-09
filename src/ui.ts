@@ -2,6 +2,7 @@ import gsap from 'gsap'
 import ScrollTrigger from 'gsap/ScrollTrigger'
 import type Lenis from 'lenis'
 import { at, TOTAL, type SceneKey } from './timeline'
+import { firstQuoteField } from './quote'
 
 type Opts = { lenis?: Lenis; st?: ScrollTrigger; rec: boolean }
 
@@ -17,17 +18,22 @@ export function setupUI({ lenis, st, rec }: Opts) {
     onLeaveBack: () => document.documentElement.classList.remove('past-film'),
   })
 
-  // Pula para o ponto de repouso de uma cena. A duração cresce com a distância (atravessar o
-  // filme inteiro não pode ser um borrão de 1s nem levar 5s), com aceleração e frenagem suaves.
+  // Scroll suave até y. A duração cresce com a distância (atravessar o filme inteiro não pode ser
+  // um borrão de 1s nem levar 5s), com aceleração e frenagem suaves.
+  const easing = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2)
+  const glideTo = (y: number, onComplete?: () => void) => {
+    const dist = Math.abs(y - window.scrollY) / (window.innerHeight / 100)
+    const duration = Math.min(3.2, 1.1 + dist / 380)
+    if (lenis) lenis.scrollTo(y, { duration, easing, onComplete })
+    else {
+      window.scrollTo({ top: y, behavior: 'smooth' })
+      if (onComplete) setTimeout(onComplete, duration * 1000)
+    }
+  }
+  // Pula para o ponto de repouso de uma cena (a pista pode ser mais longa que a timeline: toque 1,5×)
   const jumpTo = (key: SceneKey) => {
     if (!st) return
-    const vh = window.innerHeight / 100
-    // a pista pode ser mais longa que a timeline (toque: 1,5×)
-    const y = st.start + (at(key).rest / TOTAL) * (st.end - st.start)
-    const dist = Math.abs(y - window.scrollY) / vh
-    const duration = Math.min(3.2, 1.1 + dist / 380)
-    const easing = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2)
-    lenis ? lenis.scrollTo(y, { duration, easing }) : window.scrollTo({ top: y, behavior: 'smooth' })
+    glideTo(st.start + (at(key).rest / TOTAL) * (st.end - st.start))
   }
 
   // Links que pulam para uma cena do filme (menu e rodapé)
@@ -42,12 +48,21 @@ export function setupUI({ lenis, st, rec }: Opts) {
   document.querySelectorAll<HTMLButtonElement>('[data-chapter]').forEach((b) => {
     b.addEventListener('click', () => jumpTo(b.dataset.chapter as SceneKey))
   })
+  // Tudo que leva à cotação (aba lateral, "Pedir cotação", "Contato"): mesmo scroll dos capítulos e,
+  // ao chegar, foco no primeiro campo (ou no card de sucesso, se a cotação já foi enviada). Se o
+  // campo já está na tela, só foca.
+  const quote = document.querySelector<HTMLElement>('#cotacao')
   document.querySelectorAll<HTMLAnchorElement>('a[href="#cotacao"]').forEach((a) => {
     a.addEventListener('click', (e) => {
-      const el = document.querySelector('#cotacao')
-      if (!el || !lenis) return
+      const field = firstQuoteField()
+      const target = field && !field.form?.hidden ? field : document.querySelector<HTMLElement>('.quote__done')
+      if (!quote || !target) return
       e.preventDefault()
-      lenis.scrollTo(el as HTMLElement, { duration: 2.4 })
+      const focus = () => target.focus({ preventScroll: true })
+      const r = target.getBoundingClientRect()
+      if (!lenis) return target.focus() // movimento reduzido: o foco já leva até lá, sem animação
+      if (r.top >= 0 && r.bottom <= window.innerHeight) return focus()
+      glideTo(quote.getBoundingClientRect().top + window.scrollY, focus)
     })
   })
 
