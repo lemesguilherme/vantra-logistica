@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VANTRA Logística — Movemos o que move o Brasil</title>
+    <meta name="description" content="Transporte rodoviário, desembaraço aduaneiro, armazenagem e frete marítimo num só grupo. Do pátio ao porto, do porto ao mundo." />
+    <meta property="og:title" content="VANTRA Logística" />
+    <meta property="og:description" content="Do pátio ao porto, do porto ao mundo." />
+    <meta property="og:image" content="/img/og.jpg" />
+    <meta name="theme-color" content="#EFEDE8" />
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="preload" as="image" href="/frames/0001.webp" />
+  </head>
+  <body>
+    <!-- Preloader: contador 000→100 e cortina -->
+    <div class="preloader" aria-hidden="true">
+      <div class="preloader__top">
+        <span class="mark"><i></i>VANTRA</span>
+        <span class="preloader__label">Carregando a operação</span>
+      </div>
+      <div class="preloader__count"><span data-count>000</span></div>
+      <div class="preloader__bar"><i></i></div>
+    </div>
+
+    <!-- UI fixa por cima do filme -->
+    <header class="hud">
+      <a class="mark" href="#" aria-label="VANTRA Logística, início"><i></i>VANTRA</a>
+      <nav class="hud__nav" aria-label="Principal">
+        <a href="#servicos" data-jump="services">Serviços</a>
+        <a href="#rede" data-jump="road">Rede</a>
+        <a href="#cotacao">Contato</a>
+      </nav>
+      <a class="btn btn--solid magnetic" href="#cotacao"><span>Pedir cotação</span></a>
+    </header>
+
+    <a class="sidetab" href="#cotacao">Fale com um especialista</a>
+
+    <div class="scrollcue" aria-hidden="true">
+      <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" /></svg>
+      <i></i>
+    </div>
+
+    <div class="counter" aria-hidden="true">
+      <span class="counter__n" data-scene-n>01</span>
+      <span class="counter__sep"></span>
+      <span class="counter__name" data-scene-name>Pátio</span>
+    </div>
+
+    <main>
+      <!-- O filme: trilho alto com um palco sticky -->
+      <section class="track" id="topo">
+        <div class="stage">
+          <canvas class="film" aria-hidden="true"></canvas>
+
+          <!-- Cena 1: hero -->
+          <div class="layer s1">
+            <p class="eyebrow s1__eyebrow"><span>(01)</span> Logística integrada · Brasil</p>
+            <h1 class="display s1__title" data-d="Movemos o que|move o Brasil." data-m="Movemos|o que|move o|Brasil.">Movemos o que move o Brasil.</h1>
+            <p class="lede s1__sub">Do pátio ao porto, do porto ao mundo.</p>
+          </div>
+
+          <!-- Cena 2: pátio → estrada -->
+          <div class="layer s2">
+            <p class="eyebrow s2__eyebrow"><span>(02)</span> Operação de pátio</p>
+            <h2 class="display s2__title" data-d="Do pátio à estrada,|sem pausa." data-m="Do pátio à|estrada,|sem pausa.">Do pátio à estrada, sem pausa.</h2>
+            <dl class="stats">
+              <div class="stat">
+                <dd class="display"><span data-count-to="4" data-decimals="0">4</span><small>min</small></dd>
+                <dt>por contêiner, do pátio ao reboque</dt>
+              </div>
+              <div class="stat">
+                <dd class="display"><span data-scramble>24/7</span></dd>
+                <dt>operação, sem janela de fechamento</dt>
+              </div>
+              <div class="stat">
+                <dd class="display"><span data-count-to="99.2" data-decimals="1">99,2</span><small>%</small></dd>
+                <dt>das entregas no prazo combinado</dt>
+              </div>
+            </dl>
+          </div>
+
+          <!-- Cena 3: serviços — o caminhão recortado anda na borda do painel -->
+          <div class="layer s3" id="servicos">
+            <div class="s3__giant display" aria-hidden="true">Nossos serviços</div>
+            <div class="s3__panel">
+              <div class="s3__head">
+                <p class="eyebrow s3__eyebrow"><span>(03)</span> Serviços</p>
+                <h2 class="display s3__title" data-d="Tudo o que sua carga|precisa. <em>Num só grupo.</em>" data-m="Tudo o que sua|carga precisa.|<em>Num só grupo.</em>">Tudo o que sua carga precisa. Num só grupo.</h2>
+                <p class="s3__copy">Um contrato, uma equipe responsável e o mesmo padrão do pátio ao destino final.</p>
+              </div>
+              <ul class="services">
+                <li class="service">
+                  <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9h15v13H3zM18 13h6l5 5v4H18z" /><circle cx="8" cy="23.5" r="2.5" /><circle cx="24" cy="23.5" r="2.5" /><path d="M21 13v5h8" /></svg>
+                  <h3 data-scramble>Transporte rodoviário</h3>
+                  <p>Frota própria e agregados em todo o território, carga fechada ou fracionada.</p>
+                </li>
+                <li class="service">
+                  <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 3h13l5 5v21H7z" /><path d="M20 3v5h5M11 14h10M11 18h6" /><circle cx="20.5" cy="23" r="3.5" /><path d="m19 23 1.2 1.2L22.5 22" /></svg>
+                  <h3 data-scramble>Desembaraço aduaneiro</h3>
+                  <p>Despachantes próprios em portos e aeroportos, sem a carga parar na fronteira.</p>
+                </li>
+                <li class="service">
+                  <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 13 16 5l13 8v16H3z" /><path d="M8 29V17h16v12M8 21h16M8 25h16" /></svg>
+                  <h3 data-scramble>Armazenagem e 3PL</h3>
+                  <p>Centros de distribuição com WMS, cross-docking e gestão de estoque.</p>
+                </li>
+                <li class="service">
+                  <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 20h26l-3.5 7h-19zM8 20v-5h5v5M13 20v-8h5v8M18 20v-5h5v5" /><path d="M2 30c2.5 0 2.5-1.2 5-1.2s2.5 1.2 5 1.2 2.5-1.2 5-1.2 2.5 1.2 5 1.2 2.5-1.2 5-1.2 2.5 1.2 3 1.2" /></svg>
+                  <h3 data-scramble>Frete marítimo (FCL/LCL)</h3>
+                  <p>Contêiner cheio ou consolidado, com espaço nos principais armadores.</p>
+                </li>
+                <li class="service">
+                  <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29s-8-7.6-8-14a8 8 0 0 1 16 0c0 6.4-8 14-8 14z" /><circle cx="16" cy="15" r="3" /><path d="M4.5 9.5a13 13 0 0 1 4-5M27.5 9.5a13 13 0 0 0-4-5" /></svg>
+                  <h3 data-scramble>Rastreamento em tempo real</h3>
+                  <p>Cada etapa visível no painel, com alerta antes do atraso, não depois.</p>
+                </li>
+              </ul>
+            </div>
+            <img class="s3__truck" src="/img/caminhao.png" alt="" width="506" height="151" decoding="async" />
+          </div>
+
+          <!-- Cena 4: a estrada vista de cima (SVG gerado em src/scenes/road.ts) -->
+          <div class="layer s4" id="rede">
+            <h2 class="sr-only">Confiabilidade em cada etapa: coleta, pátio, estrada, porto e entrega.</h2>
+            <div class="s4__door s4__door--l"></div>
+            <div class="s4__door s4__door--r"></div>
+          </div>
+
+          <!-- Cena 5: oceano -->
+          <div class="layer s5">
+            <p class="eyebrow s5__eyebrow"><span>(05)</span> Frete marítimo · FCL e LCL</p>
+            <article class="card s5__card s5__card--1">
+              <span class="card__n">01</span>
+              <strong class="card__v display">24/7</strong>
+              <span class="card__s">suporte</span>
+              <p>Suporte com gente de verdade, todos os dias do ano.</p>
+            </article>
+            <article class="card s5__card s5__card--2">
+              <span class="card__n">02</span>
+              <strong class="card__v display"><span data-count-to="38" data-decimals="0">38</span></strong>
+              <span class="card__s">portos</span>
+              <p>portos atendidos no Brasil e no exterior.</p>
+            </article>
+            <article class="card s5__card s5__card--3">
+              <span class="card__n">03</span>
+              <strong class="card__v display"><span data-count-to="1200" data-decimals="0" data-thousands>1.200</span></strong>
+              <span class="card__s">contêineres/mês</span>
+              <p>contêineres movimentados por mês.</p>
+            </article>
+          </div>
+
+          <!-- Cena 6: nuvens e fechamento -->
+          <div class="layer s6">
+            <svg class="s6__plane" viewBox="0 0 240 240" aria-hidden="true">
+              <defs>
+                <filter id="plane-blur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5.5" /></filter>
+                <linearGradient id="plane-body" x1="0" x2="1" y1="0" y2="0">
+                  <stop offset="0" stop-color="#C9C9D3" />
+                  <stop offset="0.42" stop-color="#FBFAF8" />
+                  <stop offset="0.58" stop-color="#FBFAF8" />
+                  <stop offset="1" stop-color="#C4C4CF" />
+                </linearGradient>
+                <linearGradient id="plane-wing" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stop-color="#F4F3F2" />
+                  <stop offset="1" stop-color="#D6D6DE" />
+                </linearGradient>
+                <path id="plane-d" d="M120 18C125 18 127 28 127 40L127 96L214 146L216 154L127 128L127 182L156 198L156 204L127 198L124 214L120 217L116 214L113 198L84 204L84 198L113 182L113 128L24 154L26 146L113 96L113 40C113 28 115 18 120 18Z" />
+              </defs>
+              <use class="s6__plane-shadow" href="#plane-d" transform="translate(34 52)" fill="rgba(34,36,78,.26)" filter="url(#plane-blur)" />
+              <use href="#plane-d" fill="url(#plane-wing)" stroke="rgba(80,82,110,.4)" stroke-width=".6" stroke-linejoin="round" />
+              <path d="M113 40C113 28 115 18 120 18C125 18 127 28 127 40L127 196L124 214L120 217L116 214L113 196Z" fill="url(#plane-body)" />
+              <ellipse cx="86" cy="123" rx="4.2" ry="9" fill="#B9B9C4" />
+              <ellipse cx="154" cy="123" rx="4.2" ry="9" fill="#B9B9C4" />
+              <path d="M116.2 30.5C117.2 26.8 118.5 25.5 120 25.5S122.8 26.8 123.8 30.5Z" fill="#3E4354" opacity=".8" />
+            </svg>
+
+            <div class="s6__fast">
+              <p class="eyebrow s6__eyebrow"><span>(06)</span> Atendimento</p>
+              <h2 class="display s6__fast-title" data-scramble>Resolução rápida</h2>
+              <p class="lede s6__fast-sub">Um gerente dedicado por conta. Resposta em até 15 minutos, sem fila e sem robô.</p>
+            </div>
+
+            <div class="s6__end">
+              <h2 class="display s6__end-title" data-d="Logística que|trabalha tão duro|quanto você." data-m="Logística|que trabalha|tão duro|quanto você.">Logística que trabalha tão duro quanto você.</h2>
+              <a class="btn btn--solid btn--lg magnetic s6__cta" href="#cotacao"><span>Pedir cotação</span></a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cotação: painel que sobe por cima do filme -->
+      <section class="quote" id="cotacao" aria-labelledby="quote-title">
+        <div class="quote__intro">
+          <p class="eyebrow"><span>(07)</span> Cotação</p>
+          <h2 class="display quote__title" id="quote-title">Para onde vamos<br />levar sua carga?</h2>
+          <p class="quote__copy">Conte origem, destino e o tipo de carga. Um especialista devolve a proposta em até 2 horas úteis.</p>
+          <ul class="quote__facts">
+            <li><strong>2h</strong><span>para a proposta</span></li>
+            <li><strong>38</strong><span>portos atendidos</span></li>
+            <li><strong>99,2%</strong><span>no prazo</span></li>
+          </ul>
+        </div>
+
+        <form class="quote__form" novalidate>
+          <div class="field">
+            <label for="q-origem">Origem</label>
+            <input id="q-origem" name="origem" type="text" placeholder="Cidade ou porto" autocomplete="off" required />
+          </div>
+          <div class="field">
+            <label for="q-destino">Destino</label>
+            <input id="q-destino" name="destino" type="text" placeholder="Cidade ou porto" autocomplete="off" required />
+          </div>
+          <div class="field field--full">
+            <label for="q-tipo">Tipo de carga</label>
+            <select id="q-tipo" name="tipo" required>
+              <option value="" selected disabled>Selecione</option>
+              <option>Contêiner completo (FCL)</option>
+              <option>Carga consolidada (LCL)</option>
+              <option>Carga geral rodoviária</option>
+              <option>Carga refrigerada</option>
+              <option>Carga de projeto / excesso</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="q-nome">Seu nome</label>
+            <input id="q-nome" name="nome" type="text" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="q-email">E-mail</label>
+            <input id="q-email" name="email" type="email" autocomplete="email" required />
+          </div>
+          <button class="btn btn--solid btn--lg magnetic quote__submit" type="submit"><span>Pedir cotação</span></button>
+          <p class="quote__error" role="alert" hidden>Preencha origem, destino, tipo de carga, nome e um e-mail válido.</p>
+          <div class="quote__ok" role="status" hidden>
+            <strong class="display">Recebido.</strong>
+            <p>Sua cotação está com a nossa equipe. Você recebe a proposta por e-mail em até 2 horas úteis.</p>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer__top">
+        <a class="mark" href="#topo"><i></i>VANTRA</a>
+        <p class="footer__tag">Do pátio ao porto, do porto ao mundo.</p>
+      </div>
+      <div class="footer__cols">
+        <div>
+          <h3>Serviços</h3>
+          <ul>
+            <li>Transporte rodoviário</li>
+            <li>Desembaraço aduaneiro</li>
+            <li>Armazenagem e 3PL</li>
+            <li>Frete marítimo</li>
+            <li>Rastreamento</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Empresa</h3>
+          <ul>
+            <li>Sobre</li>
+            <li>Rede de portos</li>
+            <li>Sustentabilidade</li>
+            <li>Carreiras</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Contato</h3>
+          <ul>
+            <li>0800 000 0000</li>
+            <li>contato@vantra.exemplo</li>
+            <li>Santos · São Paulo · Itajaí</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <span>© 2026 VANTRA Logística</span>
+        <span>Marca fictícia; números ilustrativos.</span>
+      </div>
+    </footer>
+
+    <div class="cursor" aria-hidden="true"><i></i></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
