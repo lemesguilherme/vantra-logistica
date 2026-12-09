@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>VANTRA Logística — Movemos o que move o Brasil</title>
-    <meta name="description" content="Transporte rodoviário, desembaraço aduaneiro, armazenagem e frete marítimo num só grupo. Do pátio ao porto, do porto ao mundo." />
+    <meta name="description" content="Transporte rodoviário, desembaraço aduaneiro, armazenagem e frete marítimo sob um contrato só. Do pátio ao porto, do porto ao mundo." />
     <meta property="og:title" content="VANTRA Logística" />
     <meta property="og:description" content="Do pátio ao porto, do porto ao mundo." />
     <meta property="og:image" content="/img/og.jpg" />
@@ -33,7 +33,12 @@
         <a href="#rede" data-jump="road">Rede</a>
         <a href="#cotacao">Contato</a>
       </nav>
-      <a class="btn btn--solid magnetic" href="#cotacao"><span>Pedir cotação</span></a>
+      <div class="hud__end">
+        <button class="sound" type="button" aria-pressed="false" aria-label="Som ambiente">
+          <span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Som
+        </button>
+        <a class="btn btn--solid magnetic" href="#cotacao"><span>Pedir cotação</span></a>
+      </div>
     </header>
 
     <a class="sidetab" href="#cotacao">Fale com um especialista</a>
@@ -43,11 +48,17 @@
       <i></i>
     </div>
 
-    <div class="counter" aria-hidden="true">
-      <span class="counter__n" data-scene-n>01</span>
-      <span class="counter__sep"></span>
-      <span class="counter__name" data-scene-name>Pátio</span>
-    </div>
+    <!-- Trilha de capítulos: mostra onde se está no filme e pula para cada cena -->
+    <nav class="chapters" aria-label="Capítulos do filme">
+      <ol>
+        <li><button type="button" data-chapter="hero" aria-current="step"><span class="chapters__n">01</span><span class="chapters__sep"></span><span class="chapters__name">Pátio</span></button></li>
+        <li><button type="button" data-chapter="yard"><span class="chapters__n">02</span><span class="chapters__sep"></span><span class="chapters__name">Carga</span></button></li>
+        <li><button type="button" data-chapter="services"><span class="chapters__n">03</span><span class="chapters__sep"></span><span class="chapters__name">Serviços</span></button></li>
+        <li><button type="button" data-chapter="road"><span class="chapters__n">04</span><span class="chapters__sep"></span><span class="chapters__name">Rede</span></button></li>
+        <li><button type="button" data-chapter="ocean"><span class="chapters__n">05</span><span class="chapters__sep"></span><span class="chapters__name">Oceano</span></button></li>
+        <li><button type="button" data-chapter="clouds"><span class="chapters__n">06</span><span class="chapters__sep"></span><span class="chapters__name">Céu</span></button></li>
+      </ol>
+    </nav>
 
     <main>
       <!-- O filme: trilho alto com um palco sticky -->
@@ -84,12 +95,12 @@
 
           <!-- Cena 3: serviços — o caminhão recortado anda na borda do painel -->
           <div class="layer s3" id="servicos">
-            <div class="s3__giant display" aria-hidden="true">Nossos serviços</div>
+            <div class="s3__giant display" aria-hidden="true">Porta a porta</div>
             <div class="s3__panel">
               <div class="s3__head">
                 <p class="eyebrow s3__eyebrow"><span>(03)</span> Serviços</p>
-                <h2 class="display s3__title" data-d="Tudo o que sua carga|precisa. <em>Num só grupo.</em>" data-m="Tudo o que sua|carga precisa.|<em>Num só grupo.</em>">Tudo o que sua carga precisa. Num só grupo.</h2>
-                <p class="s3__copy">Um contrato, uma equipe responsável e o mesmo padrão do pátio ao destino final.</p>
+                <h2 class="display s3__title" data-d="Um contrato.|<em>A rota inteira.</em>" data-m="Um contrato.|<em>A rota inteira.</em>">Um contrato. A rota inteira.</h2>
+                <p class="s3__copy">Uma equipe responsável e o mesmo padrão do pátio ao destino final.</p>
               </div>
               <ul class="services">
                 <li class="service">
@@ -124,28 +135,34 @@
 
           <!-- Cena 4: a estrada vista de cima (SVG gerado em src/scenes/road.ts) -->
           <div class="layer s4" id="rede">
-            <h2 class="sr-only">Confiabilidade em cada etapa: coleta, pátio, estrada, porto e entrega.</h2>
+            <h2 class="sr-only">Nenhuma etapa no escuro: coleta, pátio, estrada, porto e entrega.</h2>
             <div class="s4__door s4__door--l"></div>
             <div class="s4__door s4__door--r"></div>
           </div>
 
           <!-- Cena 5: oceano -->
-          <div class="layer s5">
+          <div class="layer s5" id="oceano">
             <p class="eyebrow s5__eyebrow"><span>(05)</span> Frete marítimo · FCL e LCL</p>
+            <!-- linhas finas card → navio (desenhadas em src/scenes/ocean.ts) -->
+            <svg class="s5__links" aria-hidden="true">
+              <g><line /><circle r="3.5" /></g>
+              <g><line /><circle r="3.5" /></g>
+              <g><line /><circle r="3.5" /></g>
+            </svg>
             <article class="card s5__card s5__card--1">
-              <span class="card__n">01</span>
+              <span class="card__tag"><b>01</b><i>Suporte</i></span>
               <strong class="card__v display">24/7</strong>
               <span class="card__s">suporte</span>
-              <p>Suporte com gente de verdade, todos os dias do ano.</p>
+              <p>Gente de verdade do outro lado, todos os dias do ano.</p>
             </article>
             <article class="card s5__card s5__card--2">
-              <span class="card__n">02</span>
+              <span class="card__tag"><b>02</b><i>Rede</i></span>
               <strong class="card__v display"><span data-count-to="38" data-decimals="0">38</span></strong>
               <span class="card__s">portos</span>
               <p>portos atendidos no Brasil e no exterior.</p>
             </article>
             <article class="card s5__card s5__card--3">
-              <span class="card__n">03</span>
+              <span class="card__tag"><b>03</b><i>Volume</i></span>
               <strong class="card__v display"><span data-count-to="1200" data-decimals="0" data-thousands>1.200</span></strong>
               <span class="card__s">contêineres/mês</span>
               <p>contêineres movimentados por mês.</p>
@@ -156,7 +173,7 @@
           <div class="layer s6">
             <svg class="s6__plane" viewBox="0 0 240 240" aria-hidden="true">
               <defs>
-                <filter id="plane-blur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5.5" /></filter>
+                <filter id="plane-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.8" /></filter>
                 <linearGradient id="plane-body" x1="0" x2="1" y1="0" y2="0">
                   <stop offset="0" stop-color="#C9C9D3" />
                   <stop offset="0.42" stop-color="#FBFAF8" />
@@ -169,7 +186,7 @@
                 </linearGradient>
                 <path id="plane-d" d="M120 18C125 18 127 28 127 40L127 96L214 146L216 154L127 128L127 182L156 198L156 204L127 198L124 214L120 217L116 214L113 198L84 204L84 198L113 182L113 128L24 154L26 146L113 96L113 40C113 28 115 18 120 18Z" />
               </defs>
-              <use class="s6__plane-shadow" href="#plane-d" transform="translate(34 52)" fill="rgba(34,36,78,.26)" filter="url(#plane-blur)" />
+              <use class="s6__plane-shadow" href="#plane-d" transform="translate(78 112)" fill="rgba(52,56,112,.2)" filter="url(#plane-blur)" />
               <use href="#plane-d" fill="url(#plane-wing)" stroke="rgba(80,82,110,.4)" stroke-width=".6" stroke-linejoin="round" />
               <path d="M113 40C113 28 115 18 120 18C125 18 127 28 127 40L127 196L124 214L120 217L116 214L113 196Z" fill="url(#plane-body)" />
               <ellipse cx="86" cy="123" rx="4.2" ry="9" fill="#B9B9C4" />
@@ -179,12 +196,13 @@
 
             <div class="s6__fast">
               <p class="eyebrow s6__eyebrow"><span>(06)</span> Atendimento</p>
-              <h2 class="display s6__fast-title" data-scramble>Resolução rápida</h2>
-              <p class="lede s6__fast-sub">Um gerente dedicado por conta. Resposta em até 15 minutos, sem fila e sem robô.</p>
+              <h2 class="display s6__fast-title" data-scramble>Resposta em
+15 minutos</h2>
+              <p class="lede s6__fast-sub">Um gerente dedicado por conta, no telefone ou no WhatsApp. Sem fila e sem robô.</p>
             </div>
 
             <div class="s6__end">
-              <h2 class="display s6__end-title" data-d="Logística que|trabalha tão duro|quanto você." data-m="Logística|que trabalha|tão duro|quanto você.">Logística que trabalha tão duro quanto você.</h2>
+              <h2 class="display s6__end-title" data-d="Sua carga não para.|A gente também." data-m="Sua carga|não para.|A gente|também.">Sua carga não para. A gente também.</h2>
               <a class="btn btn--solid btn--lg magnetic s6__cta" href="#cotacao"><span>Pedir cotação</span></a>
             </div>
           </div>
@@ -251,20 +269,18 @@
         <div>
           <h3>Serviços</h3>
           <ul>
-            <li>Transporte rodoviário</li>
-            <li>Desembaraço aduaneiro</li>
-            <li>Armazenagem e 3PL</li>
-            <li>Frete marítimo</li>
-            <li>Rastreamento</li>
+            <li><a href="#servicos" data-jump="services">Transporte rodoviário</a></li>
+            <li><a href="#servicos" data-jump="services">Desembaraço aduaneiro</a></li>
+            <li><a href="#servicos" data-jump="services">Armazenagem e 3PL</a></li>
+            <li><a href="#servicos" data-jump="services">Frete marítimo</a></li>
+            <li><a href="#servicos" data-jump="services">Rastreamento</a></li>
           </ul>
         </div>
         <div>
           <h3>Empresa</h3>
           <ul>
-            <li>Sobre</li>
-            <li>Rede de portos</li>
-            <li>Sustentabilidade</li>
-            <li>Carreiras</li>
+            <li><a href="#topo" data-jump="hero">Sobre</a></li>
+            <li><a href="#oceano" data-jump="ocean">Rede de portos</a></li>
           </ul>
         </div>
         <div>

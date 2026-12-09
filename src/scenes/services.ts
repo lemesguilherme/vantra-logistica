@@ -70,7 +70,7 @@ export function services({ tl, film, mobile }: Ctx) {
   // Painel sobe até a metade e o caminhão vai para a borda
   tl.to(st, { panel: HOLD, duration: 42, ease: 'power3.inOut' }, s.from + 24)
   tl.to(st, { p: 1, duration: 42, ease: 'none' }, s.from + 24)
-  tl.to(root, { '--ui-b': STUDIO_BG, duration: 6 }, s.from + 40)
+  tl.to(root, { '--ui-b': STUDIO_BG, '--ui-b-bg': 'rgba(8,14,34,0.6)', duration: 6 }, s.from + 40)
 
   // Conteúdo do painel
   tl.fromTo(split.lines, { yPercent: 110 }, { ...fixed, yPercent: 0, stagger: 4, duration: 20, ease: 'power3.out' }, s.from + 44)
@@ -99,7 +99,8 @@ export function services({ tl, film, mobile }: Ctx) {
   tl.to(st, { drive: 0.035, duration: 44, ease: 'none' }, s.from + 66)
   tl.to(st, { drive: 1.15, duration: 44, ease: 'power2.in' }, s.from + 110)
   tl.to(st, { panel: 1, duration: 44, ease: 'power3.inOut' }, s.from + 112)
-  tl.to(root, { '--ui': STUDIO_BG, duration: 6 }, s.from + 140)
+  // troca seca no instante em que a borda do painel cruza o menu (um tween passaria por cinza)
+  tl.set(root, { '--ui': STUDIO_BG }, s.from + 140.5)
   tl.to('.s3__head, .services', { autoAlpha: 0, y: -40, duration: 22, ease: 'power2.in' }, s.from + 110)
 
   // Debaixo do painel: o filme já pula para o oceano

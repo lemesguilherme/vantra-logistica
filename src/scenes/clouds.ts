@@ -7,7 +7,7 @@ import { scrambler } from '../fx'
 import { setLines } from './hero'
 
 // Cena 6 — a câmera sobe acima do navio até o mar de nuvens lavanda. Um avião (silhueta SVG,
-// com a sombra projetada nas nuvens) cruza pela direita enquanto "Resolução rápida" ocupa a
+// com a sombra projetada nas nuvens) cruza pela direita enquanto "Resposta em 15 minutos" ocupa a
 // esquerda; depois o fechamento gigante, centralizado, segura até o fim do filme.
 export function clouds({ tl, film, mobile }: Ctx) {
   const s = at('clouds')
@@ -29,9 +29,18 @@ export function clouds({ tl, film, mobile }: Ctx) {
   tl.to(film, { frame: F.cloudsStart + 60, duration: 56, ease: 'power1.in' }, s.from)
   tl.to(film, { frame: F.end, duration: 130, ease: 'power1.out' }, s.from + 56)
   tl.to(film.cam, { zoom: 1, duration: 56, ease: 'power1.inOut' }, s.from)
-  tl.to(root, { '--ui': '#0e1116', '--ui-b': '#0e1116', duration: 10 }, s.from + 44)
+  // nuvens claras: o menu vira escuro (troca seca, no ponto em que os dois tons empatam) e o véu
+  // do topo vira claro
+  tl.set(root, { '--ui': '#0e1116' }, s.from + 25)
+  tl.to(
+    root,
+    { '--scrim': 'rgba(239,237,232,0.55)', '--pill': 'rgba(8,14,34,0)', '--pill-line': 'rgba(255,255,255,0)', duration: 6 },
+    s.from + 22,
+  )
+  tl.set(root, { '--pill-blur': 'none' }, s.from + 28)
+  tl.to(root, { '--ui-b': '#0e1116', '--ui-b-bg': 'rgba(239,237,232,0.8)', duration: 10 }, s.from + 44)
 
-  // "Resolução rápida" (embaralha curto e assenta)
+  // "Resposta em 15 minutos" (embaralha curto e assenta)
   const set = scrambler(fastTitle)
   const sp = { p: 0 }
   set(0)
@@ -49,8 +58,8 @@ export function clouds({ tl, film, mobile }: Ctx) {
   const angle = () => (Math.atan2(to.x() - from.x(), from.y() - to.y()) * 180) / Math.PI
   tl.fromTo(
     plane,
-    { x: from.x, y: from.y, rotation: angle, scale: 1.08, autoAlpha: 1 },
-    { ...fixed, x: to.x, y: to.y, rotation: angle, scale: 0.86, autoAlpha: 1, duration: 92, ease: 'none' },
+    { x: from.x, y: from.y, rotation: angle, scale: 1, autoAlpha: 1 },
+    { ...fixed, x: to.x, y: to.y, rotation: angle, scale: 0.8, autoAlpha: 1, duration: 92, ease: 'none' },
     s.from + 22,
   )
   tl.set(plane, { autoAlpha: 0 }, s.from + 115)

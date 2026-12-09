@@ -1,7 +1,7 @@
 import gsap from 'gsap'
 import ScrollTrigger from 'gsap/ScrollTrigger'
 import type Lenis from 'lenis'
-import { at } from './timeline'
+import { at, type SceneKey } from './timeline'
 
 type Opts = { lenis?: Lenis; st?: ScrollTrigger; rec: boolean }
 
@@ -17,16 +17,29 @@ export function setupUI({ lenis, st, rec }: Opts) {
     onLeaveBack: () => document.documentElement.classList.remove('past-film'),
   })
 
-  // Links que pulam para uma cena do filme
+  // Pula para o ponto de repouso de uma cena. A duração cresce com a distância (atravessar o
+  // filme inteiro não pode ser um borrão de 1s nem levar 5s), com aceleração e frenagem suaves.
+  const jumpTo = (key: SceneKey) => {
+    if (!st) return
+    const vh = window.innerHeight / 100
+    const y = st.start + at(key).rest * vh
+    const dist = Math.abs(y - window.scrollY) / vh
+    const duration = Math.min(3.2, 1.1 + dist / 380)
+    const easing = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2)
+    lenis ? lenis.scrollTo(y, { duration, easing }) : window.scrollTo({ top: y, behavior: 'smooth' })
+  }
+
+  // Links que pulam para uma cena do filme (menu e rodapé)
   document.querySelectorAll<HTMLAnchorElement>('[data-jump]').forEach((a) => {
     a.addEventListener('click', (e) => {
-      const key = a.dataset.jump as Parameters<typeof at>[0]
-      const s = at(key)
-      if (!s || !st) return // sem filme (movimento reduzido): a âncora normal resolve
+      if (!st) return // sem filme (movimento reduzido): a âncora normal resolve
       e.preventDefault()
-      const y = st.start + (s.from + 20) * (window.innerHeight / 100)
-      lenis ? lenis.scrollTo(y, { duration: 2.2 }) : window.scrollTo({ top: y, behavior: 'smooth' })
+      jumpTo(a.dataset.jump as SceneKey)
     })
+  })
+  // Trilha de capítulos
+  document.querySelectorAll<HTMLButtonElement>('[data-chapter]').forEach((b) => {
+    b.addEventListener('click', () => jumpTo(b.dataset.chapter as SceneKey))
   })
   document.querySelectorAll<HTMLAnchorElement>('a[href="#cotacao"]').forEach((a) => {
     a.addEventListener('click', (e) => {

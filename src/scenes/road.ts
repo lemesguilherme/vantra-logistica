@@ -34,7 +34,7 @@ const DESKTOP: Layout = {
   width: 110,
   cover: 1700,
   truckW: 44,
-  head: { x: 340, y: 430, size: 68, lines: ['Confiabilidade', 'em cada etapa.'] },
+  head: { x: 340, y: 430, size: 68, lines: ['Nenhuma etapa', 'no escuro.'] },
   ms: [
     { t: 0.1, side: -1, label: STEPS[0] },
     { t: 0.3, side: 1, label: STEPS[1] },
@@ -51,7 +51,7 @@ const MOBILE: Layout = {
   width: 90,
   cover: 1000,
   truckW: 36,
-  head: { x: 40, y: 1290, size: 40, lines: ['Confiabilidade', 'em cada', 'etapa.'] },
+  head: { x: 40, y: 1290, size: 40, lines: ['Nenhuma', 'etapa no', 'escuro.'] },
   ms: [
     { t: 0.08, side: -1, label: STEPS[0] },
     { t: 0.3, side: 1, label: STEPS[1] },
@@ -187,12 +187,13 @@ export function road({ tl, mobile }: Ctx) {
   tl.set(layer, { visibility: 'visible' }, START - 1)
   // opacity (não visibility): filhos da cena 3 têm visibility própria e "vazariam"
   tl.set('.s3', { opacity: 0 }, START)
-  // os links do menu cruzariam a estrada final (centro); somem durante a cena
-  tl.to('.hud__nav', { autoAlpha: 0, duration: 10 }, s.from + 10)
+  // os links do menu cruzariam a estrada final (centro); somem durante a cena, antes de a UI
+  // ficar escura (escuros sobre o azul-marinho que ainda cobre o topo não teriam contraste)
+  tl.to('.hud__nav', { autoAlpha: 0, duration: 8 }, START - 6)
   tl.to('.hud__nav', { autoAlpha: 1, duration: 10 }, s.to - 4)
   // parte da menor largura que ainda cobre tudo: o papel aparece já no primeiro instante
   tl.fromTo(roads, { attr: { 'stroke-width': L.cover } }, { ...fixed, attr: { 'stroke-width': L.width }, duration: 34, ease: 'power2.out' }, START)
-  tl.to(document.documentElement, { '--ui': '#0e1116', '--ui-b': '#0e1116', duration: 8 }, START + 4)
+  tl.to(document.documentElement, { '--ui': '#0e1116', '--ui-b': '#0e1116', '--ui-b-bg': 'rgba(239,237,232,0.8)', duration: 8 }, START + 4)
   tl.to(lanes, { opacity: 1, duration: 10 }, s.from + 30)
 
   // 2) Título aparece cinza e se preenche de cobalto com o scroll
@@ -247,6 +248,20 @@ export function road({ tl, mobile }: Ctx) {
   const OPEN = s.to - 30
   tl.to(doors[0], { xPercent: -52, duration: 30, ease: 'power3.inOut' }, OPEN)
   tl.to(doors[1], { xPercent: 52, duration: 30, ease: 'power3.inOut' }, OPEN)
-  tl.to(document.documentElement, { '--ui': STUDIO_BG, '--ui-b': STUDIO_BG, duration: 8 }, OPEN + 8)
+  // oceano: UI clara, com um véu escuro no topo para a espuma branca não engolir o menu
+  tl.to(
+    document.documentElement,
+    {
+      '--ui': STUDIO_BG,
+      '--ui-b': STUDIO_BG,
+      '--ui-b-bg': 'rgba(8,14,34,0.6)',
+      '--scrim': 'rgba(4,10,28,0.62)',
+      '--pill': 'rgba(8,14,34,0.42)',
+      '--pill-line': 'rgba(255,255,255,0.14)',
+      duration: 8,
+    },
+    OPEN + 8,
+  )
+  tl.set(document.documentElement, { '--pill-blur': 'blur(12px)' }, OPEN + 8)
   tl.set(layer, { visibility: 'hidden' }, s.to)
 }

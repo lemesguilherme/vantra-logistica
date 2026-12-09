@@ -18,7 +18,7 @@ export const REC_POINTS: [number, number][] = [
   [13.0, 652], // portas abrem para o oceano
   [14.2, 722], // cards (24/7 · 38 · 1.200)
   [14.7, 728],
-  [16.5, 885], // subida pelas nuvens, avião; "Resolução rápida" assenta em 864
+  [16.5, 885], // subida pelas nuvens, avião; "Resposta em 15 minutos" assenta em 864
   [17.0, 890],
   [18.3, 975], // fechamento entra (linhas + RGB assentam em ~956)
   [19.5, 975], // fechamento segura 1,2s

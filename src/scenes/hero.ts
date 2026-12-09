@@ -66,7 +66,7 @@ export function hero(ctx: Ctx) {
     .from(split.lines, { yPercent: 110, duration: 1.1, stagger: 0.09, ease: 'expo.out' }, 0)
     .from('.s1__eyebrow', { autoAlpha: 0, y: 14, duration: 0.8, ease: 'expo.out' }, 0.15)
     .from('.s1__sub', { autoAlpha: 0, y: 14, duration: 0.8, ease: 'expo.out' }, 0.35)
-    .from('.hud, .sidetab, .scrollcue, .counter', { autoAlpha: 0, duration: 0.8, stagger: 0.06 }, 0.3)
+    .from('.hud, .sidetab, .scrollcue, .chapters', { autoAlpha: 0, duration: 0.8, stagger: 0.06 }, 0.3)
     .from(film, { zoomMul: 0.92, duration: 1.6, ease: 'expo.out' }, 0)
   return intro
 }

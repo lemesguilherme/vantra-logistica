@@ -5,7 +5,12 @@
   --cobalt: #1f3fd1;
   --gray: #9aa0a6;
   --ui: #0e1116; /* cor da UI fixa no topo; a timeline troca nas cenas escuras */
-  --ui-b: #0e1116; /* idem, UI da base (indicador de scroll, contador) */
+  --ui-b: #0e1116; /* idem, UI da base (indicador de scroll, trilha de capítulos) */
+  --ui-b-bg: rgba(239, 237, 232, 0.8); /* vidro atrás da trilha: o tom oposto ao do texto */
+  --scrim: rgba(4, 10, 28, 0); /* véu atrás do topo, ligado nas cenas de fundo irregular */
+  --pill: rgba(8, 14, 34, 0); /* cápsula de vidro do menu (só no oceano) */
+  --pill-line: rgba(255, 255, 255, 0);
+  --pill-blur: none; /* 'none' fora do oceano: blur(0px) ainda custaria composição a cada quadro */
   --pad: clamp(20px, 3.2vw, 56px);
   --display: 'Archivo', sans-serif;
   --body: 'Inter', sans-serif;
@@ -168,19 +173,105 @@ a {
   color: var(--ui);
   pointer-events: none;
 }
+.hud::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -48px;
+  z-index: -1;
+  background: linear-gradient(var(--scrim), transparent);
+  transition: opacity 0.5s;
+}
+.past-film .hud::before {
+  opacity: 0;
+}
 .hud > * {
   pointer-events: auto;
 }
 .hud__nav {
   display: flex;
   gap: clamp(20px, 2.6vw, 44px);
-  font-size: 13px;
-  font-weight: 500;
+  padding: 7px 22px;
+  border-radius: 999px;
+  background: var(--pill);
+  box-shadow: inset 0 0 0 1px var(--pill-line);
+  backdrop-filter: var(--pill-blur);
+  -webkit-backdrop-filter: var(--pill-blur);
+  font-size: 14px;
+  font-weight: 600;
   letter-spacing: 0.01em;
+  /* halo na cor do véu: transparente no estúdio, escuro no oceano, claro nas nuvens */
+  text-shadow: 0 0 2px var(--scrim), 0 0 6px var(--scrim), 0 0 16px var(--scrim);
 }
 .hud__nav a {
   position: relative;
   padding: 4px 0;
+}
+.hud__end {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.6vw, 26px);
+}
+
+/* Som ambiente: desligado por padrão; as barras só dançam quando ligado */
+.sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 2px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 0 2px var(--scrim), 0 0 6px var(--scrim), 0 0 16px var(--scrim);
+  cursor: pointer;
+}
+.sound:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.sound__bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+.sound__bars i {
+  width: 2px;
+  height: 100%;
+  background: currentColor;
+  transform: scaleY(0.25);
+  transform-origin: bottom;
+  transition: transform 0.4s var(--ease-out);
+}
+.sound-on .sound__bars i {
+  animation: sound-bar 1.1s ease-in-out infinite alternate;
+}
+.sound-on .sound__bars i:nth-child(2) {
+  animation-delay: -0.4s;
+  animation-duration: 0.9s;
+}
+.sound-on .sound__bars i:nth-child(3) {
+  animation-delay: -0.75s;
+  animation-duration: 1.3s;
+}
+.sound-on .sound__bars i:nth-child(4) {
+  animation-delay: -0.2s;
+}
+@keyframes sound-bar {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.is-rec .sound {
+  display: none;
 }
 .hud__nav a::after {
   content: '';
@@ -307,27 +398,88 @@ a {
   }
 }
 
-/* Contador de progresso */
-.counter {
+/* Trilha de capítulos: só números; o atual abre o nome (e qualquer um abre no hover/foco) */
+.chapters {
   position: fixed;
   right: calc(var(--pad) + 34px);
-  bottom: calc(var(--pad) * 0.8 + 12px);
+  bottom: calc(var(--pad) * 0.8 + 2px);
   z-index: 50;
+  padding: 0 8px;
+  border-radius: 999px;
+  color: var(--ui-b);
+  /* some no fundo liso do estúdio; só aparece quando há imagem atrás (caminhão, estrada).
+     Sem backdrop-filter: por cima do canvas, que muda a cada quadro, o blur custaria todo quadro */
+  background: var(--ui-b-bg);
+}
+.chapters ol {
   display: flex;
   align-items: center;
-  gap: 12px;
-  color: var(--ui-b);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chapters li {
+  display: flex;
+  align-items: center;
+}
+.chapters li + li::before {
+  content: '';
+  width: 12px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.25;
+}
+.chapters button {
+  display: flex;
+  align-items: center;
+  padding: 10px 7px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
+  opacity: 0.5;
+  cursor: pointer;
+  transition: opacity 0.3s;
 }
-.counter__sep {
-  width: 36px;
+.chapters__sep,
+.chapters__name {
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: 0;
+  opacity: 0;
+  transition: max-width 0.5s var(--ease-out), margin 0.5s var(--ease-out), opacity 0.3s;
+}
+.chapters__sep {
   height: 1px;
   background: currentColor;
-  opacity: 0.4;
+}
+.chapters button:hover,
+.chapters button:focus-visible,
+.chapters [aria-current] {
+  opacity: 1;
+}
+.chapters button:hover .chapters__sep,
+.chapters button:focus-visible .chapters__sep,
+.chapters [aria-current] .chapters__sep {
+  max-width: 28px;
+  margin: 0 10px;
+  opacity: 0.5;
+}
+.chapters button:hover .chapters__name,
+.chapters button:focus-visible .chapters__name,
+.chapters [aria-current] .chapters__name {
+  max-width: 9em;
+  opacity: 1;
+}
+.chapters button:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 0;
 }
 
 /* ───────── O filme ───────── */
@@ -596,27 +748,42 @@ a {
 .s5__eyebrow span {
   color: #9fb3ff;
 }
+/* Cards de vidro escuro sobre o oceano */
 .card {
   position: absolute;
-  width: clamp(240px, 17vw, 330px);
-  padding: 20px 22px 22px;
+  width: clamp(250px, 18vw, 340px);
+  padding: 18px 22px 22px;
   border-radius: 14px;
-  background: #f4f3ef;
-  color: var(--ink);
-  box-shadow: 0 30px 70px -20px rgba(3, 10, 40, 0.55);
+  background: rgba(8, 14, 34, 0.34);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  color: #fff;
   will-change: transform, clip-path;
 }
-.card__n {
-  display: block;
-  font-size: 11px;
+.card__tag {
+  display: inline-flex;
+  gap: 7px;
+  padding: 5px 9px 4px;
+  border-radius: 999px;
+  background: var(--cobalt);
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.14em;
-  color: var(--cobalt);
+  text-transform: uppercase;
+}
+.card__tag b {
+  font-weight: 600;
+  opacity: 0.65;
+  font-variant-numeric: tabular-nums;
+}
+.card__tag i {
+  font-style: normal;
 }
 .card__v {
   display: block;
-  margin: 18px 0 8px;
-  font-size: clamp(40px, 3.6vw, 72px);
+  margin: 20px 0 10px;
+  font-size: clamp(48px, 4.3vw, 88px);
   line-height: 0.9;
   font-variant-numeric: tabular-nums;
 }
@@ -627,7 +794,27 @@ a {
   margin: 0;
   font-size: 14px;
   line-height: 1.45;
-  color: #4a5058;
+  color: #c4c9d3;
+}
+.s5__links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  /* contorno escuro fino: a linha continua legível quando cruza a espuma branca da esteira */
+  filter: drop-shadow(0 0 1px rgba(4, 10, 28, 0.9)) drop-shadow(0 0 4px rgba(4, 10, 28, 0.45));
+}
+.s5__links line {
+  stroke: rgba(255, 255, 255, 0.7);
+  stroke-width: 1;
+}
+.s5__links circle {
+  fill: #fff;
+  stroke: rgba(8, 14, 34, 0.55);
+  stroke-width: 5;
+  paint-order: stroke;
 }
 .s5__card--1 {
   left: 8vw;
@@ -647,7 +834,9 @@ a {
   position: absolute;
   left: 0;
   top: 0;
-  width: clamp(150px, 13vw, 260px);
+  /* largura no tamanho máximo da animação: a escala só desce (1 → 0,8), assim a camada
+     rasterizada pelo will-change nunca é ampliada (ficaria borrada em DPR 2) */
+  width: clamp(162px, 14vw, 280px);
   height: auto;
   overflow: visible;
   will-change: transform;
@@ -664,7 +853,7 @@ a {
 .s6__fast-title {
   margin-top: 18px;
   font-size: clamp(36px, 5.6vw, 128px);
-  white-space: nowrap;
+  white-space: pre; /* a quebra vem do próprio texto (o embaralhador a preserva) */
 }
 .s6__fast-sub {
   margin-top: 18px;
@@ -878,6 +1067,15 @@ a {
   font-size: 14px;
   color: #d4d6da;
 }
+.footer__cols a {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.5s var(--ease-out), color 0.3s;
+}
+.footer__cols a:hover,
+.footer__cols a:focus-visible {
+  color: #fff;
+  background-size: 100% 1px;
+}
 .footer__bottom {
   display: flex;
   justify-content: space-between;
@@ -899,13 +1097,10 @@ a {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
-.scrollcue,
-.counter {
-  transition: opacity 0.4s;
-}
 .past-film .scrollcue,
-.past-film .counter {
-  opacity: 0;
+.past-film .chapters {
+  opacity: 0 !important; /* vence o inline da intro (GSAP) */
+  visibility: hidden !important; /* some também do Tab */
 }
 
 /* ───────── Cursor (só desktop) ───────── */
@@ -970,10 +1165,12 @@ a {
     font-size: 10px;
     padding: 16px 8px;
   }
-  .counter {
-    right: var(--pad);
+  /* celular: só o capítulo atual */
+  .chapters {
+    right: calc(var(--pad) - 7px);
   }
-  .counter__name {
+  .chapters li:not(:has([aria-current])),
+  .chapters li::before {
     display: none;
   }
   .s1 {
@@ -1038,8 +1235,18 @@ a {
     padding: 10px 10px 12px;
     border-radius: 10px;
   }
-  .card__n {
-    font-size: 9px;
+  .card__tag {
+    padding: 4px 6px 3px;
+    font-size: 8.5px;
+  }
+  .card__tag b {
+    opacity: 1;
+  }
+  .card__tag i {
+    display: none;
+  }
+  .s5__links {
+    display: none; /* faixa compacta na base: o navio fica livre, sem linhas */
   }
   .card__v {
     margin: 6px 0 2px;
@@ -1052,7 +1259,7 @@ a {
     display: block;
     font-size: 10.5px;
     line-height: 1.25;
-    color: #4a5058;
+    color: #c4c9d3;
   }
   .s5__card--1 {
     left: var(--pad);
@@ -1065,7 +1272,7 @@ a {
     left: calc(var(--pad) + 2 * (var(--cw) + 8px));
   }
   .s6__plane {
-    width: 30vw;
+    width: 32.4vw;
   }
   .s6__fast {
     max-width: none;
@@ -1110,7 +1317,7 @@ a {
 .reduced .s6__plane,
 .reduced .s4__door--r,
 .reduced .scrollcue,
-.reduced .counter {
+.reduced .chapters {
   display: none;
 }
 .reduced .layer {
@@ -1186,7 +1393,11 @@ a {
 
 @media (prefers-reduced-motion: reduce) {
   .scrollcue svg,
-  .scrollcue i {
+  .scrollcue i,
+  .sound-on .sound__bars i {
     animation: none;
+  }
+  .sound-on .sound__bars i {
+    transform: scaleY(0.7);
   }
 }

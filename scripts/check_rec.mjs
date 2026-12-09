@@ -1,5 +1,5 @@
 // Verifica o roteiro do ?rec=1: a 30 fps, sempre que o scroll estiver lento (< 25 vh/s),
-// todo título embaralhável visível precisa estar com o texto final (nunca "RESOLUÇÃO #G7E73" parado).
+// todo título embaralhável visível precisa estar com o texto final (nunca "RESPOSTA #G7E73" parado).
 import { chromium } from 'playwright'
 
 const browser = await chromium.launch()

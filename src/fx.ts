@@ -29,7 +29,7 @@ export function scrambler(el: HTMLElement) {
     for (let i = 0; i < final.length; i++) {
       const ch = final[i]
       const revealAt = (i / final.length) * 0.75 // da esquerda para a direita
-      if (ch === ' ' || q >= revealAt + 0.25) out += ch
+      if (ch === ' ' || ch === '\n' || q >= revealAt + 0.25) out += ch
       else if (q < revealAt) out += hash(i + 1) > 0.55 ? GLYPHS[Math.floor(hash(i * 7 + step) * GLYPHS.length)] : ' '
       else out += GLYPHS[Math.floor(hash(i * 13 + step * 3) * GLYPHS.length)]
     }
