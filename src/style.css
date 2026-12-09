@@ -1391,6 +1391,34 @@ a {
   }
 }
 
+/* Toque (celular/tablet): nada de backdrop-filter por cima do canvas (o blur seria refeito a cada
+   quadro do filme) nem halo de 3 camadas. Fundos semiopacos no lugar do vidro, com o mesmo tom
+   médio que o blur produzia sobre o oceano. */
+@media (pointer: coarse) {
+  .card {
+    background: rgba(8, 14, 34, 0.66);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .hud__nav {
+    background: var(--pill);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .past-film .hud {
+    background: rgba(14, 17, 22, 0.94);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .hud {
+    transition: background-color 0.5s;
+  }
+  .hud__nav,
+  .sound {
+    text-shadow: 0 0 5px var(--scrim);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .scrollcue svg,
   .scrollcue i,

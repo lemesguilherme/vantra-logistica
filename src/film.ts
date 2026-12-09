@@ -35,6 +35,11 @@ const hexA = (hex: string, a: number) => {
 
 const pad = (i: number) => String(i).padStart(4, '0')
 const src = (i: number, mobile: boolean) => `/${mobile ? 'frames-m' : 'frames'}/${pad(i)}.webp`
+// Celular em pé, cenas em cover (oceano e nuvens): só a faixa central de 720 × 1080 da fonte 1080p,
+// em resolução cheia (scripts/build_frames_portrait.py). Desenhada na mesma sub-área do quadro
+// lógico de onde foi recortada: câmera, enquadramento e camadas DOM continuam iguais.
+const PT = gen.portrait
+const PORTRAIT_CROP: Rect = { x: PT.x, y: 0, w: PT.w, h: FRAME_H }
 const P = gen.previews // atlas de prévias: 1 a cada `stride` quadros, numa grade `cols` × n
 const PREVIEW_STRIDE: number = P.stride
 type Rect = { x: number; y: number; w: number; h: number }
@@ -47,8 +52,12 @@ export class Film {
   ctx: CanvasRenderingContext2D
   imgs: (HTMLImageElement | undefined)[] = []
   rects: (Rect | undefined)[] = [] // recorte dentro do atlas (só nas prévias)
+  atlas?: HTMLImageElement
+  crops: (Rect | undefined)[] = [] // área do quadro lógico que o arquivo cobre (só nos quadros em retrato)
+  files: string[] = [] // pasta de onde veio a versão atual de cada quadro (auditoria)
   tier: Tier[] = [] // melhor versão já decodificada de cada quadro
   blankFrames = 0 // quadros desenhados sem nenhuma imagem disponível (medido por scripts/preload_time.mjs)
+  previewLog: [number, number][] = [] // [instante, quadro] de cada desenho feito com prévia (scripts/touch_perf.mjs)
   frame = 1
   prevFrame = 1
   hq = false // modo gravação: mistura sempre com o vizinho (o custo não importa)
@@ -59,6 +68,10 @@ export class Film {
   h = 0
   dirty = true
   step: number
+  portrait: boolean // celular em pé: oceano e nuvens vêm de frames-mp/
+  vel = 0 // velocidade do filme, em quadros/s (suavizada): orienta o pré-carregamento
+  private velT = 0
+  private velF = 1
   private last = ''
 
   constructor(canvas: HTMLCanvasElement, opts: { mobile: boolean }) {
@@ -66,11 +79,13 @@ export class Film {
     this.ctx = canvas.getContext('2d', { alpha: false, desynchronized: true })!
     // No celular carregamos um quadro sim, outro não (12 fps efetivos, metade do peso)
     this.step = opts.mobile ? 2 : 1
+    // a faixa de 720 px cobre a tela até a proporção 0,667 (largura/altura) com zoom ≥ 1
+    this.portrait = opts.mobile && window.innerWidth / window.innerHeight <= 0.66
     this.resize()
   }
 
   resize() {
-    const max = this.step === 2 ? 1.5 : 2
+    const max = 2 // celular incluso: acima de 2 o custo de preencher o canvas cresce mais que o ganho
     this.dpr = Math.min(window.devicePixelRatio || 1, max)
     this.w = window.innerWidth
     this.h = window.innerHeight
@@ -111,15 +126,25 @@ export class Film {
     const ready = new Promise<void>((r) => (resolveReady = r))
     const all = new Promise<void>((r) => (resolveAll = r))
 
-    // próximo quadro completo: o mais perto da posição atual (para trás "custa" o dobro)
+    // Próximo quadro completo. O filme anda no sentido do scroll: a fila olha para a frente nesse
+    // sentido e pula o trecho que ele vai atravessar antes de o arquivo chegar (antecedência
+    // proporcional à velocidade: ~0,35 s de rede + decodificação). Para trás custa 3× (6× rápido).
+    const LEAD_S = 0.35
     const pickNearest = () => {
       const f = this.frame
+      const dir = this.vel < -1 ? -1 : 1
+      const speed = Math.abs(this.vel)
+      const start = f + dir * Math.min(60, speed * LEAD_S)
       let best = -1
       let bestScore = Infinity
       for (const i of pendingFull) {
-        const d = i - f
+        const ahead = (i - start) * dir // ≥ 0: depois do ponto de chegada, no sentido do scroll
+        const passed = (i - f) * dir // entre a posição atual e o ponto de chegada
+        let score = ahead >= 0 ? ahead : passed >= 0 ? 12 + (start - i) * dir : -passed * (speed > 20 ? 6 : 3)
+        // do grosso para o fino: 1 a cada 4 primeiro (o desenho aceita um vizinho completo a até ±6)
+        if ((i - 1) % 4) score += 10
         // quem já tem a versão de 1280 px só sobe para 1080p depois dos vizinhos que não têm nada
-        const score = (d >= 0 ? d : -d * 2) + ((this.tier[i] ?? 0) >= Tier.Mid ? 40 : 0)
+        if ((this.tier[i] ?? 0) >= Tier.Mid) score += 40
         if (score < bestScore) (bestScore = score), (best = i)
       }
       if (best > 0) pendingFull.delete(best)
@@ -131,7 +156,9 @@ export class Film {
       if ((this.tier[i] ?? Tier.None) >= tier) return
       this.imgs[i] = img
       this.rects[i] = rect
+      this.crops[i] = undefined
       this.tier[i] = tier
+      this.files[i] = rect ? 'prévia' : img.src.split('/').slice(-2, -1)[0]
       if (Math.abs(i - this.frame) < PREVIEW_STRIDE * 2) this.dirty = true
     }
 
@@ -146,14 +173,17 @@ export class Film {
       const t = task
       const img = new Image()
       img.decoding = 'async'
-      img.src = 'atlas' in t ? P.file : t.tier === Tier.Full ? src(t.i, mobile) : src(t.i, true)
+      const crop = !('atlas' in t) && t.tier === Tier.Full && this.portrait && t.i >= PT.from
+      img.src = 'atlas' in t ? P.file : crop ? `${PT.dir}/${pad(t.i)}.webp` : t.tier === Tier.Full ? src(t.i, mobile) : src(t.i, true)
       const finish = () => {
         if (img.naturalWidth > 0) {
           if ('atlas' in t) {
-            for (let i = 1, k = 0; i <= FRAME_COUNT; i += PREVIEW_STRIDE, k++) {
-              set(i, img, Tier.Preview, { x: (k % P.cols) * P.w, y: Math.floor(k / P.cols) * P.h, w: P.w, h: P.h })
-            }
-          } else set(t.i, img, t.tier)
+            this.atlas = img
+            for (let i = 1; i <= FRAME_COUNT; i += PREVIEW_STRIDE) set(i, img, Tier.Preview, this.previewRect(i))
+          } else {
+            set(t.i, img, t.tier)
+            if (crop && this.imgs[t.i] === img) this.crops[t.i] = PORTRAIT_CROP
+          }
         }
         if (isReadyTask) {
           readyDone++
@@ -172,16 +202,49 @@ export class Film {
   private draw(i: number, r: { x: number; y: number; w: number; h: number }) {
     const img = this.imgs[i]!
     const c = this.rects[i]
+    const k = this.crops[i]
     if (c) this.ctx.drawImage(img, c.x, c.y, c.w, c.h, r.x, r.y, r.w, r.h)
+    else if (k) {
+      const sc = r.w / FRAME_W
+      this.ctx.drawImage(img, r.x + k.x * sc, r.y + k.y * sc, k.w * sc, k.h * sc)
+    }
     else this.ctx.drawImage(img, r.x, r.y, r.w, r.h)
   }
 
+  /** Recorte, no atlas, da prévia mais próxima de um quadro. */
+  private previewRect(f: number): Rect {
+    const k = Math.min(Math.round((f - 1) / PREVIEW_STRIDE), Math.floor((FRAME_COUNT - 1) / PREVIEW_STRIDE))
+    return { x: (k % P.cols) * P.w, y: Math.floor(k / P.cols) * P.h, w: P.w, h: P.h }
+  }
+
   /** Quadro carregado mais próximo (qualquer qualidade) numa direção; -1 se não houver. */
-  private nearest(f: number, dir: -1 | 1): number {
-    for (let i = dir < 0 ? Math.floor(f) : Math.ceil(f); i >= 1 && i <= FRAME_COUNT; i += dir) {
-      if (this.tier[i]) return i
+  private nearest(f: number, dir: -1 | 1, minTier: Tier = Tier.Preview, maxDist = Infinity): number {
+    const i0 = dir < 0 ? Math.floor(f) : Math.ceil(f)
+    for (let i = i0; i >= 1 && i <= FRAME_COUNT && Math.abs(i - i0) <= maxDist; i += dir) {
+      if ((this.tier[i] ?? 0) >= minTier) return i
     }
     return -1
+  }
+
+  /** Vizinhos para desenhar: um quadro completo a até ±6 vale mais que a prévia de 400 px ao lado. */
+  private pair(f: number): [number, number] {
+    const lo = this.nearest(f, -1, Tier.Mid, 6)
+    const hi = this.nearest(f, 1, Tier.Mid, 6)
+    if (lo > 0 || hi > 0) return [lo, hi]
+    return [this.nearest(f, -1), this.nearest(f, 1)]
+  }
+
+  /** Auditoria: o que está sendo desenhado agora (pasta, px da fonte por unidade lógica, área coberta). */
+  detail() {
+    const i = this.nearest(this.frame, -1) > 0 ? this.nearest(this.frame, -1) : this.nearest(this.frame, 1)
+    if (i < 0) return null
+    const img = this.imgs[i]!
+    const c = this.rects[i]
+    return {
+      file: this.files[i],
+      srcPerLogical: c ? c.w / FRAME_W : img.naturalWidth / (this.crops[i]?.w ?? FRAME_W),
+      crop: this.crops[i] ?? { x: 0, y: 0, w: FRAME_W, h: FRAME_H },
+    }
   }
 
   /** Retângulo do quadro na tela (px CSS). Usado também para alinhar camadas DOM ao filme. */
@@ -195,6 +258,12 @@ export class Film {
   }
 
   render() {
+    const now = performance.now()
+    const dt = (now - this.velT) / 1000
+    if (dt > 0 && dt < 0.25) this.vel += ((this.frame - this.velF) / dt - this.vel) * Math.min(1, dt * 8)
+    else this.vel = 0
+    this.velT = now
+    this.velF = this.frame
     const c = this.cam
     const key = `${this.frame.toFixed(3)}|${this.zoomMul}|${c.zoom}|${c.cover}|${c.fx}|${c.fy}|${c.sx}|${c.sy}|${c.feather}|${c.bg}`
     if (!this.dirty && key === this.last) return
@@ -207,8 +276,7 @@ export class Film {
     ctx.fillStyle = c.bg
     ctx.fillRect(0, 0, this.w, this.h)
 
-    const lo = this.nearest(this.frame, -1)
-    const hi = this.nearest(this.frame, 1)
+    const [lo, hi] = this.pair(this.frame)
     const a = lo > 0 ? lo : hi
     if (a < 0) {
       this.blankFrames++
@@ -217,14 +285,23 @@ export class Film {
     const b = lo > 0 && hi > 0 && hi !== lo ? hi : -1
     const t = b > 0 ? (this.frame - lo) / (hi - lo) : 0
 
+    if (this.tier[a] === Tier.Preview && this.previewLog.length < 5000) this.previewLog.push([performance.now(), this.frame])
+
     ctx.imageSmoothingQuality = 'high'
     ctx.globalAlpha = 1
+    const k = this.crops[a]
+    if (k && (r.x + k.x * r.s > 0 || r.x + (k.x + k.w) * r.s < this.w)) {
+      // tela mais larga que a faixa em retrato (girou o aparelho): a prévia preenche as laterais
+      const pv = this.previewRect(a)
+      if (this.atlas) ctx.drawImage(this.atlas, pv.x, pv.y, pv.w, pv.h, r.x, r.y, r.w, r.h)
+    }
     this.draw(a, r)
     // Mistura com o quadro vizinho só com scroll lento: com scroll rápido o movimento já esconde o
     // salto entre quadros, e a segunda drawImage da tela inteira custaria o dobro.
     const speed = Math.abs(this.frame - this.prevFrame)
     this.prevFrame = this.frame
-    if (b > 0 && t > 0.04 && (this.hq || speed < 0.35)) {
+    // (só entre vizinhos de verdade: com buracos na carga, misturar quadros distantes daria fantasma)
+    if (b > 0 && t > 0.04 && hi - lo <= 2 * this.step && (this.hq || speed < 0.35)) {
       ctx.globalAlpha = t
       this.draw(b, r)
       ctx.globalAlpha = 1

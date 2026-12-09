@@ -1,7 +1,7 @@
 import gsap from 'gsap'
 import ScrollTrigger from 'gsap/ScrollTrigger'
 import type Lenis from 'lenis'
-import { at, type SceneKey } from './timeline'
+import { at, TOTAL, type SceneKey } from './timeline'
 
 type Opts = { lenis?: Lenis; st?: ScrollTrigger; rec: boolean }
 
@@ -22,7 +22,8 @@ export function setupUI({ lenis, st, rec }: Opts) {
   const jumpTo = (key: SceneKey) => {
     if (!st) return
     const vh = window.innerHeight / 100
-    const y = st.start + at(key).rest * vh
+    // a pista pode ser mais longa que a timeline (toque: 1,5×)
+    const y = st.start + (at(key).rest / TOTAL) * (st.end - st.start)
     const dist = Math.abs(y - window.scrollY) / vh
     const duration = Math.min(3.2, 1.1 + dist / 380)
     const easing = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2)

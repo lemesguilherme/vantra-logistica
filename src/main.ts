@@ -17,6 +17,7 @@ import { setupQuote } from './quote'
 import { setupRec } from './rec'
 import { setupUI } from './ui'
 import { setupSound } from './sound'
+import { setupTouchLanding, GLIDE_LERP } from './touch'
 
 gsap.registerPlugin(ScrollTrigger, SplitText, MotionPathPlugin)
 
@@ -24,6 +25,11 @@ const params = new URLSearchParams(location.search)
 const REC = params.has('rec')
 const mobile = window.matchMedia('(max-width: 760px)').matches
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const coarse = window.matchMedia('(pointer: coarse)').matches
+// No toque, cada cena ocupa 1,5× mais scroll que no desktop: uma passada de dedo normal não
+// atravessa uma cena inteira. A timeline continua em unidades de "vh de desktop" (0–1000); só a
+// pista fica mais longa e o ScrollTrigger estica o mapeamento. (O modo gravação fica em 1×.)
+const SCROLL_MUL = coarse && !REC ? 1.5 : 1
 
 export type Ctx = {
   tl: gsap.core.Timeline
@@ -34,7 +40,7 @@ export type Ctx = {
 
 document.documentElement.classList.toggle('is-rec', REC)
 document.documentElement.classList.toggle('reduced', reduced && !REC)
-document.documentElement.style.setProperty('--track-vh', String(TOTAL))
+document.documentElement.style.setProperty('--track-vh', String(TOTAL * SCROLL_MUL))
 document.body.classList.add('is-loading')
 history.scrollRestoration = 'manual'
 window.scrollTo(0, 0)
@@ -122,23 +128,35 @@ async function boot() {
     }
   }
   tl.eventCallback('onUpdate', onUpdate)
+  if (params.has('perf')) (window as any).__tl = tl
 
   const st = ScrollTrigger.create({
     trigger: '.track',
     start: 'top top',
     end: 'bottom bottom',
     animation: tl,
-    scrub: REC ? true : 0.5,
+    // atraso curto: um salto de scroll vira um deslize do filme, não um salto de imagem
+    scrub: REC ? true : coarse ? 0.4 : 0.5,
   })
 
   let lenis: Lenis | undefined
   if (!REC && !reduced) {
-    lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.9 })
+    // toque: o Lenis assume (syncTouch) e o pouso é decidido em touch.ts; a inércia própria dele
+    // (|velocidade por quadro|^expoente) é sobrescrita lá, o expoente baixo só a mantém curta
+    lenis = new Lenis({
+      lerp: 0.09,
+      wheelMultiplier: 0.9,
+      syncTouch: coarse,
+      syncTouchLerp: GLIDE_LERP,
+      touchInertiaExponent: 1.4,
+    })
     lenis.on('scroll', ScrollTrigger.update)
     gsap.ticker.add((t) => lenis!.raf(t * 1000))
     gsap.ticker.lagSmoothing(0)
     lenis.stop()
+    if (coarse) setupTouchLanding(lenis, st)
   }
+  if (params.has('perf')) (window as any).__lenis = lenis
 
   window.addEventListener('resize', () => {
     film.resize()

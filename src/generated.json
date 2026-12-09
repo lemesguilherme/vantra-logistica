@@ -30,5 +30,11 @@
     "h": 225,
     "cols": 8,
     "file": "/frames-p/atlas.webp"
+  },
+  "portrait": {
+    "dir": "/frames-mp",
+    "from": 231,
+    "x": 400.0,
+    "w": 480.0
   }
 }
