@@ -80,8 +80,13 @@ export function setupUI({ lenis, st, rec }: Opts) {
     cy(e.clientY)
   })
   document.addEventListener('pointerleave', () => (cursor.style.opacity = '0'))
+  // Sobre campos e controles do formulário o círculo some e fica o cursor nativo (texto nos
+  // campos, mãozinha nos chips): o círculo cobriria o que se digita e o ponto de clique.
+  const FORM = 'input, select, textarea, label, .field, .quote__form button'
   document.addEventListener('pointerover', (e) => {
-    const t = (e.target as HTMLElement).closest('a, button, input, select, textarea')
-    cursor.classList.toggle('is-hover', !!t)
+    const el = e.target as HTMLElement
+    const form = !!el.closest(FORM)
+    cursor.classList.toggle('is-off', form)
+    cursor.classList.toggle('is-hover', !form && !!el.closest('a, button'))
   })
 }

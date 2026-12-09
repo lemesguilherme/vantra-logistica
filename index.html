@@ -219,41 +219,77 @@
           </ul>
         </div>
 
-        <form class="quote__form" novalidate>
-          <div class="field">
-            <label for="q-origem">Origem</label>
-            <input id="q-origem" name="origem" type="text" placeholder="Cidade ou porto" autocomplete="off" required />
+        <div class="quote__panel">
+          <form class="quote__form" novalidate>
+            <div class="quote__route">
+              <div class="field">
+                <label for="q-origem">Origem</label>
+                <input id="q-origem" name="origem" type="text" placeholder="Ex.: Santos, SP" list="q-portos" autocomplete="off" required aria-describedby="q-origem-erro" />
+                <p class="field__error" id="q-origem-erro" hidden></p>
+              </div>
+              <button class="quote__swap" type="button" aria-label="Inverter origem e destino">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 16V4M3 7.5 6.5 4 10 7.5M13.5 4v12M10 12.5l3.5 3.5 3.5-3.5" /></svg>
+              </button>
+              <div class="field">
+                <label for="q-destino">Destino</label>
+                <input id="q-destino" name="destino" type="text" placeholder="Ex.: Roterdã, NL" list="q-portos" autocomplete="off" required aria-describedby="q-destino-erro" />
+                <p class="field__error" id="q-destino-erro" hidden></p>
+              </div>
+            </div>
+            <datalist id="q-portos">
+            <option value="Santos, SP"></option>
+            <option value="Paranaguá, PR"></option>
+            <option value="Itajaí, SC"></option>
+            <option value="Rio Grande, RS"></option>
+            <option value="Suape, PE"></option>
+            <option value="Pecém, CE"></option>
+            <option value="Manaus, AM"></option>
+            <option value="Vitória, ES"></option>
+            <option value="Rio de Janeiro, RJ"></option>
+            <option value="Roterdã, NL"></option>
+            <option value="Antuérpia, BE"></option>
+            <option value="Hamburgo, DE"></option>
+            <option value="Xangai, CN"></option>
+            <option value="Singapura, SG"></option>
+            <option value="Los Angeles, US"></option>
+            <option value="Buenos Aires, AR"></option>
+            </datalist>
+            <fieldset class="field field--full field--chips">
+              <legend id="q-tipo-rotulo">Tipo de carga</legend>
+              <div class="chips" role="radiogroup" aria-labelledby="q-tipo-rotulo" aria-describedby="q-tipo-erro">
+              <label class="chip"><input type="radio" name="tipo" value="fcl" required /><svg class="chip__check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" /></svg><span>Contêiner completo (FCL)</span></label>
+              <label class="chip"><input type="radio" name="tipo" value="lcl" required /><svg class="chip__check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" /></svg><span>Carga consolidada (LCL)</span></label>
+              <label class="chip"><input type="radio" name="tipo" value="rodoviaria" required /><svg class="chip__check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" /></svg><span>Carga geral rodoviária</span></label>
+              <label class="chip"><input type="radio" name="tipo" value="refrigerada" required /><svg class="chip__check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" /></svg><span>Carga refrigerada</span></label>
+              <label class="chip"><input type="radio" name="tipo" value="projeto" required /><svg class="chip__check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" /></svg><span>Carga de projeto / excesso</span></label>
+              </div>
+              <p class="field__error" id="q-tipo-erro" hidden></p>
+            </fieldset>
+            <div class="field">
+              <label for="q-nome">Seu nome</label>
+              <input id="q-nome" name="nome" type="text" placeholder="Como podemos te chamar?" autocomplete="name" autocapitalize="words" required aria-describedby="q-nome-erro" />
+              <p class="field__error" id="q-nome-erro" hidden></p>
+            </div>
+            <div class="field">
+              <label for="q-email">E-mail</label>
+              <input id="q-email" name="email" type="email" inputmode="email" placeholder="voce@empresa.com.br" autocomplete="email" autocapitalize="off" spellcheck="false" required aria-describedby="q-email-erro" />
+              <p class="field__error" id="q-email-erro" hidden></p>
+            </div>
+            <div class="quote__send">
+              <button class="btn btn--solid btn--lg btn--cta quote__submit" type="submit">
+                <span class="btn__label">Pedir cotação</span><svg class="btn__arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 4.5 16.5 10 11 15.5" /></svg><span class="btn__spin" aria-hidden="true"></span>
+              </button>
+              <p class="quote__note">Demonstração: nenhum dado é enviado ou armazenado.</p>
+            </div>
+          </form>
+          <div class="quote__done" role="status" tabindex="-1" hidden>
+            <svg class="quote__done-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7" /></svg>
+            <p class="quote__done-title display">Recebemos sua cotação, <span data-out="nome"></span>.</p>
+            <p class="quote__done-route">Rota <span data-out="origem"></span> → <span data-out="destino"></span>.</p>
+            <p class="quote__done-copy">Um especialista devolve a proposta por e-mail em até 2 horas úteis.</p>
+            <button class="btn btn--ghost quote__again" type="button">Fazer outra cotação</button>
           </div>
-          <div class="field">
-            <label for="q-destino">Destino</label>
-            <input id="q-destino" name="destino" type="text" placeholder="Cidade ou porto" autocomplete="off" required />
-          </div>
-          <div class="field field--full">
-            <label for="q-tipo">Tipo de carga</label>
-            <select id="q-tipo" name="tipo" required>
-              <option value="" selected disabled>Selecione</option>
-              <option>Contêiner completo (FCL)</option>
-              <option>Carga consolidada (LCL)</option>
-              <option>Carga geral rodoviária</option>
-              <option>Carga refrigerada</option>
-              <option>Carga de projeto / excesso</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="q-nome">Seu nome</label>
-            <input id="q-nome" name="nome" type="text" autocomplete="name" required />
-          </div>
-          <div class="field">
-            <label for="q-email">E-mail</label>
-            <input id="q-email" name="email" type="email" autocomplete="email" required />
-          </div>
-          <button class="btn btn--solid btn--lg magnetic quote__submit" type="submit"><span>Pedir cotação</span></button>
-          <p class="quote__error" role="alert" hidden>Preencha origem, destino, tipo de carga, nome e um e-mail válido.</p>
-          <div class="quote__ok" role="status" hidden>
-            <strong class="display">Recebido.</strong>
-            <p>Sua cotação está com a nossa equipe. Você recebe a proposta por e-mail em até 2 horas úteis.</p>
-          </div>
-        </form>
+        </div>
       </section>
     </main>
 
